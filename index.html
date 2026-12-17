@@ -378,7 +378,7 @@ body.pub #pb-buy{padding-bottom:90px}
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
-const uid=()=>Math.random().toString(36).slice(2,10);
+const uid=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>(x%36).toString(36)).join('')};
 /* ===== data layer ===== */
 const LIVE=true;
 const sbStore={
@@ -648,7 +648,7 @@ function copyAll(){clip(cfg.boats.map(b=>boatTxt(b,0)).join('\n\n'))}
 function promoStats(p){const L=allB.filter(b=>!b.wait&&isHouse(b.ev)&&(b.ref||'').toLowerCase()===p.code),pd=L.filter(b=>b.paid),f=pd.filter(b=>b.sex==='F').length,g=pd.length-f,earn=f*(+p.rateF||0)+g*(+p.rateG||0);return{all:L.length,pd:pd.length,f,g,earn,bal:earn-(+p.paidOut||0)}}
 function promoV(){return `<div class="bar" style="margin-bottom:12px"><button class="b2" onclick="addPromo()">+ Add promoter</button></div>`+(promos.map(p=>{const s=promoStats(p);return `<div class="card"><b>${esc(p.name)}</b><div class="mu">${s.pd} paid (${s.f} girls · ${s.g} guys) · ${s.all-s.pd} pending · earned $${s.earn} · paid out $${+p.paidOut||0} · <b style="color:${s.bal>0?'var(--p)':'var(--c)'}">owed $${s.bal}</b></div><div class="r"><div><label>Commission per girl ($)</label><input type="number" value="${p.rateF||0}" onchange="pSet('${p.id}','rateF',+this.value)"></div><div><label>Commission per guy ($)</label><input type="number" value="${p.rateG||0}" onchange="pSet('${p.id}','rateG',+this.value)"></div></div><label>Paid out so far ($)</label><input type="number" value="${p.paidOut||0}" onchange="pSet('${p.id}','paidOut',+this.value)"><div class="bar" style="margin-top:8px"><button class="b2" onclick="clip('${base()}?ref=${p.code}')">Copy sales link</button><button class="b2" onclick="clip('${base()}promoters.html?c=${p.code}&k=${p.token}')">Copy dashboard link</button><button class="b2" onclick="delPromo('${p.id}')">Delete</button></div></div>`}).join('')||'<div class="card mu">No promoters yet.</div>')}
 function pSet(id,k,v){const p=promos.find(x=>x.id===id),{id:_i,...r}=p;store.set('promoters',id,{...r,[k]:v})}
-function addPromo(){const n=prompt('Promoter name?');if(!n)return;const rnd=()=>Math.random().toString(36).slice(2,6);store.set('promoters','p_'+uid(),{name:n.trim(),code:(n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'promo')+rnd(),token:uid()+uid(),rateF:0,rateG:0,paidOut:0})}
+function addPromo(){const n=prompt('Promoter name?');if(!n)return;const rnd=()=>{const a=new Uint8Array(4);crypto.getRandomValues(a);return [...a].map(x=>(x%36).toString(36)).join('')};store.set('promoters','p_'+uid(),{name:n.trim(),code:(n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'promo')+rnd(),token:uid()+uid(),rateF:0,rateG:0,paidOut:0})}
 function delPromo(id){if(confirm('Delete this promoter? Their past sales stay in your bookings.'))store.del('promoters',id)}
 function sold(x){cfg['sold'+x]=!cfg['sold'+x];saveCfg()}
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pin').value});if(error)return alert('Wrong email or password');authed=true;subB();render()}
