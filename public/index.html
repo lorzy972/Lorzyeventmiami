@@ -541,7 +541,8 @@ const tRow2=x=>{const f=fullP(x),n=qty[x],a=avail(x),lbl=x==='F'?t('girl_t'):t('
 function buyV(){if(done)return doneV();if(wl)return wlV();
  const n=qty.F+qty.G,sub=sC(),fee=feeC(sub,n),tot=sub+fee;
  return `<div class="pb-bx"><h2>${t('tix_h')}</h2>${packSel?packBanner():''}${tRow2('F')}${tRow2('G')}<p class="pb-nt" style="text-align:left;margin-top:14px">${t('fee_note')}</p></div>${n?`<div class="pb-bar"><div><small>${t('tn')(n)}</small><b>${m2(tot)}</b></div><button type="button" class="pb-btn" onclick="keep();openSheet()">${t('cont')}</button></div>`:''}`}
-function openSheet(){stage='info';rb()}
+let warmed=false;function warm(){if(warmed)return;warmed=true;try{loadStripe().catch(()=>{});fetch(FN_URL,{method:'OPTIONS'}).catch(()=>{})}catch(e){}}
+function openSheet(){stage='info';rb();warm()}
 function closeSheet(){keep();if(ck){try{ck.destroy()}catch(e){}ck=null}stage='buy';rb()}
 function sheetV(){const n=qty.F+qty.G,sub=sC(),fee=feeC(sub,n),tot=sub+fee;
  const ln=[['F',t('girl_t')],['G',t('guy_t')]].filter(([x])=>qty[x]).map(([x,l])=>`<div><span>${qty[x]} × ${l}</span><span>${m2(Math.round(qty[x]*priceNow(x)*100))}</span></div>`).join('');
