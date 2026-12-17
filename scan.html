@@ -62,16 +62,17 @@ function show(p){if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}const 
  else if(p.in)r.innerHTML=card('#a5651b','ALREADY IN',nm,info+'<br>Entered at '+new Date(p.in).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
  else if(p.paid)r.innerHTML=card('#1f7a4d','VALID',nm,info,`<button class="btn" onclick="checkIn('${p.id}',0)">Check in</button>`);
  else r.innerHTML=card('#b3362a','NOT PAID',nm,info+'<br>Amount due: $'+((p.sex==='F'?e.priceF:e.priceG)-(+p.off||0)),`<button class="b2" onclick="checkIn('${p.id}',1)">Paid cash · check in</button>`)}
-async function checkIn(id,cash){const{data}=await SB.from('bookings').select('data').eq('id',id).single();if(!data)return alert('Not found');
+async function autoIn(p){const info=`${esc(evName(p.ev||'main'))}<br>${p.sex==='F'?'Girl':'Guy'}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`;await checkIn(p.id,0,info);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}setTimeout(()=>{if(busy&&stream&&$('#res').dataset.auto===p.id)nextScan()},2500)}
+async function checkIn(id,cash,info){const{data}=await SB.from('bookings').select('data').eq('id',id).single();if(!data)return alert('Not found');
  if(data.data.in){show({id,...data.data});return}
  const v={...data.data,in:Date.now(),...(cash?{paid:true,paidAt:Date.now(),via:'cash'}:{})};const{error}=await SB.from('bookings').update({data:v}).eq('id',id);if(error)return alert(error.message);
- $('#res').innerHTML=card('#1f7a4d','CHECKED IN',esc(v.first+' '+v.last),'');loadBk()}
+ $('#res').dataset.auto=id;$('#res').innerHTML=card('#1f7a4d','CHECKED IN',esc(v.first+' '+v.last),info||'');loadBk()}
 async function undo(id){const p=bk.find(b=>b.id===id);if(!p)return;const{id:_,...r}=p;r.in=null;await SB.from('bookings').update({data:r}).eq('id',id);loadBk()}
 
 async function openScan(){openOv();$('#res').innerHTML='<p class="mu" style="text-align:center;margin:0">Point the camera at the QR code</p>';
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#v');v.style.display='block';v.srcObject=stream;await v.play();loop()}catch(e){$('#res').innerHTML='<p style="text-align:center;margin:0">Camera blocked. Allow the camera for this site in Safari settings, or type the code.</p>'}}
 function loop(){const v=$('#v');if(!stream)return;if(v.readyState>=2&&v.videoWidth&&!busy){const c=document.createElement('canvas'),k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,c.width,c.height);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
- if(r&&r.data&&(r.data!==last||Date.now()-lastT>3000)){last=r.data;lastT=Date.now();busy=true;const f=find(r.data);show(f[0]||null)}}raf=requestAnimationFrame(loop)}
+ if(r&&r.data&&(r.data!==last||Date.now()-lastT>3000)){last=r.data;lastT=Date.now();busy=true;const f=find(r.data),p=f[0];if(p&&p.paid&&!p.in&&!p.wait&&(p.ev||'main')===cur)autoIn(p);else show(p||null)}}raf=requestAnimationFrame(loop)}
 function nextScan(){busy=false;last='';if(stream)$('#res').innerHTML='<p class="mu" style="text-align:center;margin:0">Point the camera at the QR code</p>';else closeScan()}
 function closeScan(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;busy=false;last='';$('#ov').style.display='none';home()}
 init();
