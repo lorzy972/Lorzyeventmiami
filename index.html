@@ -323,14 +323,14 @@ body.pub .w{overflow:hidden}
 .pb-q button{width:38px;height:38px;border-radius:50%;border:1.5px solid #3a3a42;background:none;color:var(--tx);font-size:20px;cursor:pointer;line-height:1}
 .pb-q button:not(:disabled):active{background:var(--pk);color:#09090a;border-color:var(--pk)}.pb-q button:disabled{opacity:.25}
 .pb-tkl.on{background:linear-gradient(90deg,#ffffff08,#0000)}
-.pb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17171b;border:1px solid #34343b;border-radius:999px;padding:8px 8px 8px 24px;box-shadow:0 18px 50px #000c;animation:pbup .3s ease}
+.pb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17171b;border:1px solid #34343b;border-radius:999px;padding:8px 8px 8px 24px;box-shadow:0 18px 50px #000c;animation:pbbar .3s ease}
 .pb-bar small{display:block;color:var(--mu);font-size:12px}.pb-bar b{font-size:22px}
 .pb-bar .pb-btn{padding:16px 30px;font-size:15px}
-@keyframes pbup{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
-.pb-ov{position:fixed;inset:0;z-index:100;background:#000b;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:pbfd .2s}
-@keyframes pbfd{from{opacity:0}to{opacity:1}}
-.pb-sheet{width:100%;max-width:560px;max-height:94vh;overflow:auto;background:#101013;border:1px solid #2a2a31;border-bottom:0;border-radius:30px 30px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));animation:pbsl .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes pbsl{from{transform:translateY(60%)}to{transform:none}}
+@keyframes pbbar{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.pb-ov{position:fixed;inset:0;z-index:100;background:#000b;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:pbfade2 .2s}
+@keyframes pbfade2{from{opacity:0}to{opacity:1}}
+.pb-sheet{width:100%;max-width:560px;max-height:94vh;overflow:auto;background:#101013;border:1px solid #2a2a31;border-bottom:0;border-radius:30px 30px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));animation:pbslide2 .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pbslide2{from{transform:translateY(60%)}to{transform:none}}
 @media(min-width:760px){.pb-ov{align-items:center}.pb-sheet{border-radius:30px;border-bottom:1px solid #2a2a31;max-height:88vh}}
 .pb-sht{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;position:sticky;top:-10px;background:#101013;padding:10px 0;z-index:2}
 .pb-sht b{font-size:17px;font-weight:700}.pb-sht i{width:36px}
@@ -343,6 +343,33 @@ body.pub .w{overflow:hidden}
 .pb-sheet .pb-btn.full{padding:19px 16px;font-size:16px;font-weight:700;width:100%}
 .pb-sheet .pb-fm{margin-top:0}
 body.pub #pb-buy{padding-bottom:90px}
+
+/* v4: plus de logo en filigrane, cartes plus petites */
+.pb-im .ph,.pb-hs .ph{background:none!important}
+.pb-noimg{background:#0d0d0f!important}
+.pb-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pb-card{border-radius:20px}
+.pb-im{aspect-ratio:16/11}
+.pb-bd{top:10px;left:10px;padding:6px 9px;border-radius:11px}.pb-bd b{font-size:20px;margin-top:2px}.pb-bd span{font-size:10px}
+.pb-bd2{padding:12px 14px 14px;gap:4px}.pb-bd2 .t{font-size:17px}.pb-bd2 .m2,.pb-bd2 .m{font-size:12px}
+.pb-bd2 .f{margin-top:6px;padding-top:10px}.pb-bd2 .go{font-size:11px}.pb-bd2 .fr{font-size:13px}
+@media(max-width:640px){
+ .pb-grid{grid-template-columns:1fr;gap:10px}
+ .pb-card{display:grid;grid-template-columns:116px 1fr;border-radius:18px}
+ .pb-card .pb-im{aspect-ratio:auto;height:100%;min-height:118px}
+ .pb-card .pb-bd{top:7px;left:7px;padding:4px 7px;border-radius:9px}.pb-card .pb-bd b{font-size:16px;margin-top:1px}.pb-card .pb-bd span{font-size:9px}
+ .pb-card .pb-bd2{padding:10px 12px;justify-content:center;min-width:0}.pb-card .pb-bd2 .t{font-size:16px}
+ .pb-card .pb-bd2 .f{border-top:0;padding-top:0;margin-top:4px}.pb-card:hover{transform:none}
+}
+
+/* v5: fond noir pur + logo animé */
+.pb-hero{background:#000!important}
+.pb-hero::before{opacity:.26;animation:pbwm 11s ease-in-out infinite alternate,pbwi 1.6s ease-out both;-webkit-mask-image:linear-gradient(110deg,#000 25%,#0007 48%,#000 72%);mask-image:linear-gradient(110deg,#000 25%,#0007 48%,#000 72%);-webkit-mask-size:320% 100%;mask-size:320% 100%;will-change:transform}
+@keyframes pbwm{0%{transform:translate(-52%,-49%) scale(.96) rotate(-2.5deg);-webkit-mask-position:100% 0;mask-position:100% 0;opacity:.16}100%{transform:translate(-48%,-51%) scale(1.08) rotate(2.5deg);-webkit-mask-position:0 0;mask-position:0 0;opacity:.34}}
+@keyframes pbwi{from{filter:blur(14px)}to{filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.pb-hero::before{animation:none}}
+/* v6: bande bleue en horizontal sur mobile */
+@media(max-width:720px){.pb-stp{grid-template-columns:repeat(3,1fr);gap:8px;padding:34px 12px}.pb-stp div{flex-direction:column;text-align:center;gap:10px;font-size:12.5px;line-height:1.25}.pb-stp b{flex:0 0 36px;width:36px;height:36px;font-size:16px}.pb-stp span{display:inline}}
 
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap"></head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -391,7 +418,7 @@ function route(){return location.hash==='#admin'}
 function render(){ if(!$('#app'))return; const a=route(); if(!a&&stage==='pay'&&ck&&!tid())return; document.querySelector('.w').classList.toggle('wide',a&&authed);document.body.classList.toggle('adm',a);document.body.classList.toggle('pub',!a);if(!a)syncHash();try{syncSheet()}catch(e){} if(tid()&&!tkLoad){tkLoad=true;loadTicket(tid())}$('#app').innerHTML=tid()?ticketView():a?adminView():clientView();if(!a&&!tid()){startCar();startHc();revealScan()}if(jump){jump=false;window.scrollTo(0,0)}}
 /* ===== client ===== */
 let last=null;
-function left(x){if(cfg.type==='house'){const c=+cfg['cap'+x];return c?Math.max(0,c-(authed?bookings.filter(b=>b.sex===x).length:pub[x])):999}const n=cfg.boats.length,y=x==='F'?'G':'F',mine=authed?bookings.filter(b=>b.sex===x).length:pub[x],oth=authed?bookings.length-mine:pub[y];return Math.max(0,n*cfg.seats-Math.max(oth,n*cfg.minG)-mine)}
+function left(x){if(cfg.type==='house'){const c=+cfg['cap'+x];return c?Math.max(0,c-(authed?bookings.filter(b=>b.sex===x).length:pub[x])):999}const n=cfg.boats.length,y=x==='F'?'G':'F',mine=authed?bookings.filter(b=>b.sex===x&&!b.guest).length:pub[x],oth=authed?bookings.filter(b=>b.sex===y&&!b.guest).length:pub[y];return Math.max(0,n*cfg.seats-mine-oth)}
 function full(x){return !!cfg['sold'+x]||left(x)<=0}
 const ig=()=>(cfg.insta||'').replace(/^.*instagram\.com\//,'').replace(/^@/,'').replace(/[\/?].*$/,'').trim();
 const payUrl=(l,id)=>{return l?l+(l.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(id):''};
@@ -502,7 +529,7 @@ const packBanner=()=>{const h=hv();return h?`<div class="pb-pk">${esc(t('pk_b')(
 function avail(x){let a=left(x);if(packSel){const h=hv(),c=+(h||{})['cap'+x];if(c)a=Math.min(a,Math.max(0,c-(pubH[x]||0)))}return Math.max(0,Math.min(10,a))}
 const tRow=x=>{const f=fullP(x),n=qty[x],a=avail(x),lbl=x==='F'?t('girl_t'):t('guy_t');
  return `<div class="pb-tr ${x==='F'?'f':'g'}"><div><div class="tn">${lbl}</div><div class="tp">${p0(priceNow(x))}</div>${f?`<div class="ts">${t('sold')}</div>`:a<4?`<div class="ts">${t('left')(a)}</div>`:''}</div>${f?(packSel?'':`<button type="button" class="pb-bw" onclick="wlGo('${x}')">${t('wlt')}</button>`):`<div class="pb-st"><button type="button" aria-label="Remove" onclick="qd('${x}',-1)" ${n?'':'disabled'}>−</button><b>${n}</b><button type="button" aria-label="Add" onclick="qd('${x}',1)" ${n>=a?'disabled':''}>+</button></div>`}</div>`};
-const friendsBox=()=>cfg.type==='house'?'':`<details class="pb-dt" ${friOpen?'open':''} ontoggle="friOpen=this.open"><summary>${t('fr_sum')}</summary><p class="pb-nt" style="text-align:left">${t('fr_hint')}</p>${friends.map((x,i)=>`<div class="pb-fr"><input class="pb-in" placeholder="${t('fn')}" value="${esc(x.first)}" oninput="friends[${i}].first=this.value"><input class="pb-in" placeholder="${t('ln')}" value="${esc(x.last)}" oninput="friends[${i}].last=this.value"><button type="button" class="pb-x" onclick="friends.splice(${i},1);keep();rb()">✕</button></div>`).join('')}${friends.length<CAP-1?`<button type="button" class="pb-bw" style="margin-top:10px" onclick="friends.push({first:'',last:''});keep();rb()">${t('fr_add')}</button>`:''}</details>`;
+const friendsBox=()=>'';
 const fld=(l,id,k,ex)=>`<div ${ex&&ex.w?'class="w2"':''}><label class="pb-lb" for="${id}">${l}</label><input class="pb-in" id="${id}" ${ex&&ex.a||''} value="${esc(draft[k]||'')}" oninput="draft.${k}=this.value"></div>`;
 function smV(n,sub,fee,tot){const f=FEE(),ln=[['F',t('girl_t')],['G',t('guy_t')]].filter(([x])=>qty[x]).map(([x,l])=>`<div><span>${qty[x]} × ${l}</span><span>${m2(Math.round(qty[x]*priceNow(x)*100))}</span></div>`).join('');
  return (ln||`<div><span class="mu">${t('sel_above')}</span><span></span></div>`)+`<div><span>${esc(f.label)}${f.pct||f.fixed?` <span class="mu">(${[f.pct?f.pct+'%':'',f.fixed?p0(f.fixed)+' '+t('per_t'):''].filter(Boolean).join(' + ')})</span>`:''}</span><span>${m2(fee)}</span></div><div class="tot"><span>${t('tot')}</span><b>${m2(tot)}</b></div>`}
@@ -546,7 +573,7 @@ async function payGo(ev){if(ev)ev.preventDefault();if(busyPay)return false;keep(
  try{localStorage.setItem('lastBooking',rows[0].id);localStorage.setItem('lastOrder',JSON.stringify(rows.filter(r=>r.ev===curEv).map(r=>r.id)))}catch(e){}
  const pk=(site().stripePk||'').trim();
  if(pk.startsWith('pk_')){try{
-  const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON_KEY,Authorization:'Bearer '+ANON_KEY},body:JSON.stringify({orderId:oid})}),j=await r.json().catch(()=>({}));
+  const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON_KEY,Authorization:'Bearer '+ANON_KEY},body:JSON.stringify({orderId:oid,locale:L})}),j=await r.json().catch(()=>({}));
   if(!r.ok||!j.clientSecret)throw new Error(j.error||'checkout unavailable');
   await loadStripe();payTot=j.total||sC()+feeC(sC(),n);stage='pay';rb();
   ck=await Stripe(pk).initEmbeddedCheckout({clientSecret:j.clientSecret});ck.mount('#pb-ck');busyPay=false;
