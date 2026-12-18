@@ -408,6 +408,28 @@ body.pub #pb-buy{padding-bottom:90px}
 .pb-card:hover .pb-bd2 .go{color:var(--pk)}.pb-card.cy:hover .pb-bd2 .go{color:var(--cy)}
 .pb-card:hover,.pb-card.cy:hover{border-color:#ffffff40}
 .pb-bd2 .fr{white-space:nowrap}
+/* cartes façon flyer */
+.pb-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.pb-ec{display:block!important;border-radius:26px}
+.pb-ec .pb-im{aspect-ratio:4/5!important;height:auto!important;min-height:0!important;border-radius:0}
+.pb-ch{position:absolute;top:12px;right:12px;background:#0a0a0cb8;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #ffffff26;color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border-radius:999px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-pr{position:absolute;left:12px;bottom:12px;background:#0a0a0cc4;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #ffffff1f;color:#fff;font-size:15px;font-weight:700;padding:9px 16px;border-radius:999px;white-space:nowrap}
+.pb-ec .pb-bd2{padding:16px 18px 20px;gap:8px}
+.pb-ec .k{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);min-width:0}
+.pb-ec .k .vn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pb-ec .k .ty{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto}.pb-ec .k .ty i{width:9px;height:9px;border-radius:50%;background:var(--pk)}.pb-ec.cy .k .ty i{background:var(--cy)}
+.pb-ec .t{font-size:21px;font-weight:700;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pb-ec .m2 .dt{color:var(--pk);font-size:14px;font-weight:700;text-transform:none}.pb-ec.cy .m2 .dt{color:var(--cy)}
+.pb-ec:hover .pb-im>img{transform:scale(1.04)}.pb-ec .pb-im>img{transition:transform .5s}
+@media(max-width:640px){
+ .pb-grid{grid-template-columns:1fr 1fr;gap:12px}
+ .pb-ec{border-radius:20px}
+ .pb-ec .pb-bd2{padding:12px 12px 14px;gap:6px}
+ .pb-ec .t{font-size:16px}.pb-ec .m2 .dt{font-size:12px}.pb-ec .k{font-size:9.5px;letter-spacing:.06em}
+ .pb-ch{top:8px;right:8px;font-size:9.5px;padding:5px 9px}
+ .pb-pr{left:8px;bottom:8px;font-size:12.5px;padding:7px 12px}
+}
+.pb-grid .pb-card:not(.pb-ec){grid-column:1/-1}
 </style></head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -536,7 +558,7 @@ function startHc(){clearInterval(hcT);const c=$('#hc');if(!c)return;const k=c.ch
  if(k>1)hcT=setInterval(()=>{if(Date.now()<hold)return;const i=(mid()+1)%k,el=c.children[i];c.scrollTo({left:el.offsetLeft-(c.clientWidth-el.clientWidth)/2,behavior:'smooth'})},3800)}
 const imgBox=id=>cover(id)?`<img src="${cover(id)}" alt="" loading="lazy">`:'<div class="ph"></div>';
 const evCard=(e,i)=>{const d=e.day?new Date(e.day+'T12:00'):null,so=e.soldF&&e.soldG,c=i%2?' cy':'',dt=d?d.toLocaleDateString(LC(),{weekday:'short',month:'short',day:'numeric'}):'',meta=[e.time,[...new Set([e.place,e.city].filter(Boolean))].join(', ')].filter(Boolean).join(' · '),mn=Math.min(+e.priceF||1e9,+e.priceG||1e9);
- return `<a class="pb-card${c}" href="#event=${e.id}"><div class="pb-im">${imgBox(e.id)}${d?`<div class="pb-bd"><span>${d.toLocaleDateString(LC(),{month:'short'}).toUpperCase().replace('.','')}</span><b>${d.getDate()}</b></div>`:''}${so?`<div class="pb-tg">${t('wlt')}</div>`:''}</div><div class="pb-bd2"><div class="m2">${dt?`<b class="dt">${esc(dt)}</b>`:''}${meta?' · '+esc(meta):''}</div><div class="t">${esc(e.title)}</div><div class="f"><div class="fr">${t('from')} <b>${mn<1e9?p0(mn):''}</b></div><span class="go">${so?t('wlt'):t('tix')} →</span></div></div></a>`};
+ const ty=TPL[e.type]||'',vn=e.place&&e.place!==e.city?e.place:'';return `<a class="pb-card pb-ec${c}" href="#event=${e.id}"><div class="pb-im">${imgBox(e.id)}${e.city?`<span class="pb-ch">${esc(e.city)}</span>`:''}<span class="pb-pr">${so?t('sold'):t('from')+' '+(mn<1e9?p0(mn):'')}</span></div><div class="pb-bd2"><div class="k"><span class="vn">${esc(vn||ty)}</span>${vn&&ty?`<span class="ty"><i></i>${esc(ty)}</span>`:''}</div><div class="t">${esc(e.title)}</div><div class="m2"><b class="dt">${esc(dt)}${e.time?' · '+esc(e.time):''}</b></div></div></a>`};
 const packCards=ve=>ve.filter(h=>h.type==='house'&&h.packWith&&+h.packOff>0).map(h=>({h,b:ve.find(e=>e.id===h.packWith&&e.type!=='house')})).filter(x=>x.b).map(({h,b},i)=>{const o=+h.packOff,so=(b.soldF||h.soldF)&&(b.soldG||h.soldG);
  return `<a class="pb-card${(ve.length+i)%2?' cy':''}" href="#pack=${h.id}"><div class="pb-im"><div class="pb-two">${imgBox(b.id)}${imgBox(h.id)}</div><div class="pb-tg">${t('pack')} −${p0(o)}</div></div><div class="pb-bd2"><div class="t">${esc(b.title)} + ${esc(h.title)}</div><div class="m">${t('pack_s')}</div><div class="f"><div class="pp">${t('girls')} <b>${p0(b.priceF+h.priceF-o)}</b> · ${t('guys')} <b>${p0(b.priceG+h.priceG-o)}</b></div><span class="go">${so?t('sold'):t('tix')} →</span></div></div></a>`}).join('');
 const pastCard=e=>{const d=new Date(e.day+'T12:00');return `<a class="pb-rb" href="#event=${e.id}"><div class="pb-im">${imgBox(e.id)}<div class="pb-bd"><span>${d.toLocaleDateString(LC(),{month:'short'}).toUpperCase().replace('.','')}</span><b>${d.getDate()}</b></div></div><div class="t">${esc(e.title)}</div><div class="m">${d.toLocaleDateString(LC(),{month:'short',day:'numeric',year:'numeric'})}</div></a>`};
