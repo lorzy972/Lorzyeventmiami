@@ -430,6 +430,14 @@ body.pub #pb-buy{padding-bottom:90px}
  .pb-pr{left:8px;bottom:8px;font-size:12.5px;padding:7px 12px}
 }
 .pb-grid .pb-card:not(.pb-ec){grid-column:1/-1}
+/* filtres : tailles comme la référence */
+.pb-ds{gap:8px;align-items:stretch}
+.pb-ty{flex-wrap:wrap;overflow:visible;padding-bottom:10px}
+.pb-dc.t{padding:0 20px;height:40px;font-size:16px;font-weight:700}
+.pb-dc:not(.t):not(.all){min-width:98px;padding:9px 14px 10px;border-radius:20px}
+.pb-dc:not(.t):not(.all) small{font-size:11px;letter-spacing:.12em}
+.pb-dc:not(.t):not(.all) b{font-size:18px;font-weight:700;margin-top:4px}
+.pb-dc.all{border-radius:20px;padding:0 22px;font-size:16px;font-weight:700;min-width:64px}
 </style></head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -576,7 +584,7 @@ const TPL={boat:'Boat party',house:'House party'};
 const dayChip=(d,n)=>{const x=new Date(d+'T12:00');return `<button class="pb-dc${dsel===d?' on':''}" onclick="setD('${d}')"><small>${x.toLocaleDateString(LC(),{weekday:'short'}).toUpperCase().replace('.','')}</small><b>${x.toLocaleDateString(LC(),{day:'numeric',month:'short'})}</b><i>${n}</i></button>`};
 function evInner(){const ve=visEvs(),pk=packCards(ve),days=[...new Set(ve.filter(e=>e.day).map(e=>e.day))],types=[...new Set(ve.map(e=>e.type==='house'?'house':'boat'))],base=tsel?ve.filter(e=>(e.type==='house'?'house':'boat')===tsel):ve,sh=dsel?base.filter(e=>e.day===dsel):base;
  if(!evsLoaded)return `<div class="pb-ld">${t('loading')}</div>`;if(!ve.length&&!pk)return `<div class="pb-empty">${t('none')}${igh()?t('follow')(igh()):''}</div>`;
- return (types.length>1?`<div class="pb-ds pb-ty"><button class="pb-dc t${tsel?'':' on'}" onclick="setT('')">${t('all')}</button>${types.map(x=>`<button class="pb-dc t${tsel===x?' on':''}" onclick="setT('${x}')">${TPL[x]}</button>`).join('')}</div>`:'')+(days.length>1?`<div class="pb-ds"><button class="pb-dc all${dsel?'':' on'}" onclick="setD('')">${t('all_d')}</button>${days.map(d=>dayChip(d,base.filter(e=>e.day===d).length)).filter((h,i)=>base.some(e=>e.day===days[i])).join('')}</div>`:'')+`<div class="pb-grid">${sh.map(evCard).join('')}${(dsel||tsel)?'':pk}</div>`}
+ return (types.length>1?`<div class="pb-ds pb-ty"><button class="pb-dc t${tsel?'':' on'}" onclick="setT('')">${t('all')}</button>${types.map(x=>`<button class="pb-dc t${tsel===x?' on':''}" onclick="setT('${x}')">${TPL[x]}</button>`).join('')}</div>`:'')+(days.length>1?`<div class="pb-ds"><button class="pb-dc all${dsel?'':' on'}" onclick="setD('')">${t('all')}</button>${days.map(d=>dayChip(d,base.filter(e=>e.day===d).length)).filter((h,i)=>base.some(e=>e.day===days[i])).join('')}</div>`:'')+`<div class="pb-grid">${sh.map(evCard).join('')}${(dsel||tsel)?'':pk}</div>`}
 function setD(d){dsel=d;const x=$('#pb-evsec');if(x){x.innerHTML=evInner();revealScan()}}
 function setT(x2){tsel=x2;dsel='';const x=$('#pb-evsec');if(x){x.innerHTML=evInner();revealScan()}}
 function homeV(){const S=site(),ve=visEvs(),pe=pastEvs().slice(0,14),pk=packCards(ve);
