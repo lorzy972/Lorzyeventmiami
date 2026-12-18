@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Become a promoter · Lorzy Events</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090a;--cd:#101013;--ln:#26262c;--tx:#f2f2f4;--mu:#9a9aa5;--pk:#ffa9c2;--cy:#16f3fe;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Poppins,system-ui,sans-serif;min-height:100vh}
+.w{max-width:560px;margin:auto;padding:22px 16px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.top a.b{color:var(--mu);text-decoration:none;font-size:13px}
+.lang{display:flex;gap:6px}.lang button{background:none;border:1px solid var(--ln);color:var(--mu);border-radius:999px;padding:6px 12px;font:600 12px Poppins;cursor:pointer}.lang button.on{background:#f2f2f4;color:#09090a;border-color:#f2f2f4}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:0 0 8px}
+.sub{color:var(--mu);margin:0 0 22px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:24px;padding:20px;margin-bottom:14px}
+.card h2{margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=email],input[type=password]{width:100%;background:#0b0b0d;border:1px solid var(--ln);border-radius:14px;color:var(--tx);padding:14px;font:inherit;font-size:16px}
+input:focus{outline:2px solid #ffffff30;border-color:#ffffff60}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:#0b0b0d;border:1px solid var(--ln);color:var(--tx);border-radius:14px;padding:13px;font:600 14px Poppins;cursor:pointer}
+.seg button.on{background:#f2f2f4;color:#09090a;border-color:#f2f2f4}
+.up{display:flex;align-items:center;gap:12px;border:1.5px dashed #ffffff30;border-radius:16px;padding:14px;cursor:pointer;margin-top:8px}
+.up.ok{border-style:solid;border-color:var(--cy)}
+.up .th{width:54px;height:54px;border-radius:10px;background:#0b0b0d center/cover;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:22px;flex:none}
+.up b{display:block;font-size:14px}.up small{color:var(--mu);font-size:12px}
+.up input{display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mu);font-weight:400;margin:6px 0 0}
+.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.btn{width:100%;background:#f2f2f4;color:#09090a;border:0;border-radius:999px;padding:17px;font:700 16px Poppins;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.5}
+.err{color:#ff8a8a;font-size:14px;margin:10px 0 0;min-height:20px}
+.note{color:var(--mu);font-size:12px;margin-top:10px}
+.done{text-align:center;padding:40px 10px}.done .ic{width:68px;height:68px;border-radius:50%;background:#16f3fe22;color:var(--cy);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px}
+.hp{position:absolute;left:-9999px;opacity:0}
+a{color:var(--cy)}.seg+label{margin-top:16px}
+</style></head><body><div class="w">
+<div class="top"><a class="b" href="/">← lorzyeventmiami.com</a><div class="lang"><button data-l="fr">FR</button><button data-l="en">EN</button></div></div>
+<div id="app"></div>
+</div>
+<script>
+const FN='https://gjkpcybaezrqapjyhacs.supabase.co/functions/v1/promoter-apply',KEY='sb_publishable_kU32UCX6xzHug58YO2wmTg_nKyTKu_r';
+const T={fr:{h:'Devenir promoteur',s:'Remplis ce formulaire. On vérifie ton dossier puis on t\'ouvre ton accès à l\'espace promoteur.',id:'Identité',fn:'Prénom',ln:'Nom',em:'Adresse e-mail',pw:'Mot de passe',pw2:'Confirmer le mot de passe',pwh:'8 caractères minimum. Tu l\'utiliseras pour te connecter.',ad:'Adresse postale',st:'Adresse (n° et rue)',zip:'Code postal',city:'Ville',co:'Pays',doc:'Pièce d\'identité',idc:'Carte d\'identité',pp:'Passeport',front:'Recto',back:'Verso',ppg:'Page photo',add:'Ajouter une photo ou un PDF',chg:'Changer',dh:'Carte d\'identité (française, américaine…) ou passeport. Photo nette, lisible, en entier. JPG, PNG, WEBP ou PDF, 5 Mo max.',cons:'J\'accepte que mes informations et ma pièce d\'identité soient utilisées par Lorzy Events LLC uniquement pour vérifier mon identité et gérer mon compte promoteur.',send:'Envoyer ma candidature',wait:'Envoi…',ok1:'Candidature envoyée',ok2:'On a bien reçu ton dossier. Dès qu\'il est validé, ton accès est ouvert : tu pourras te connecter avec ton e-mail et ton mot de passe sur la page promoteur.',login:'Aller à la page de connexion',e_req:'Remplis tous les champs.',e_pw:'Les mots de passe ne correspondent pas.',e_pwl:'Mot de passe : 8 caractères minimum.',e_doc:'Ajoute ta pièce d\'identité (recto et verso pour une carte).',e_cons:'Coche la case d\'accord pour continuer.',e_big:'Fichier trop lourd ou illisible.',e_net:'Erreur réseau, réessaie.',priv:'Tes documents sont stockés dans un espace privé, accessibles uniquement par Lorzy Events.'},
+en:{h:'Become a promoter',s:'Fill in this form. We review your file, then open your access to the promoter area.',id:'Identity',fn:'First name',ln:'Last name',em:'Email address',pw:'Password',pw2:'Confirm password',pwh:'8 characters minimum. You will use it to log in.',ad:'Postal address',st:'Street address',zip:'Postal code',city:'City',co:'Country',doc:'ID document',idc:'ID card',pp:'Passport',front:'Front',back:'Back',ppg:'Photo page',add:'Add a photo or PDF',chg:'Change',dh:'ID card (French, American…) or passport. Clear, readable, fully visible. JPG, PNG, WEBP or PDF, 5 MB max.',cons:'I agree that my information and ID document are used by Lorzy Events LLC only to verify my identity and manage my promoter account.',send:'Submit my application',wait:'Sending…',ok1:'Application sent',ok2:'We received your file. As soon as it is approved your access opens: log in with your email and password on the promoter page.',login:'Go to the login page',e_req:'Please fill in all fields.',e_pw:'Passwords do not match.',e_pwl:'Password: 8 characters minimum.',e_doc:'Add your ID document (front and back for a card).',e_cons:'Please tick the consent box to continue.',e_big:'File too large or unreadable.',e_net:'Network error, try again.',priv:'Your documents are stored privately and only accessible by Lorzy Events.'}};
+let L=(localStorage.getItem('lz_jl')||((navigator.language||'fr').startsWith('fr')?'fr':'en')),S={doc:'id',front:null,back:null,fv:{},done:false,err:'',busy:false};
+const t=k=>T[L][k],$=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shrink(f){return new Promise((ok,ko)=>{if(f.type==='application/pdf'){if(f.size>5e6)return ko();const r=new FileReader();r.onload=()=>ok({url:r.result,th:''});r.onerror=ko;r.readAsDataURL(f);return}
+ if(!/^image\//.test(f.type))return ko();const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.85);u.length>7e6?ko():ok({url:u,th:u})};im.onerror=ko;im.src=URL.createObjectURL(f)})}
+async function pick(k,f){if(!f)return;try{S[k]=await shrink(f);S.err=''}catch(e){S.err=t('e_big')}keep();draw()}
+function keep(){S.fv={};document.querySelectorAll('[data-f]').forEach(i=>{S.fv[i.dataset.f]=i.type==='checkbox'?i.checked:i.value})}
+const fv=k=>esc(S.fv[k]||'');
+function up(k,lab){const f=S[k];return `<label>${lab}</label><label class="up ${f?'ok':''}"><span class="th" style="${f&&f.th?`background-image:url(${f.th})`:''}">${f?(f.th?'':'PDF'):'＋'}</span><span><b>${f?'✓ '+lab:t('add')}</b><small>${f?t('chg'):'JPG · PNG · PDF'}</small></span><input type="file" accept="image/*,application/pdf" onchange="pick('${k}',this.files[0])"></label>`}
+function draw(){document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));document.documentElement.lang=L;
+ if(S.done){$('#app').innerHTML=`<div class="done"><div class="ic">✓</div><h1 style="font-size:28px">${t('ok1')}</h1><p class="sub">${t('ok2')}</p><a class="btn" style="display:block;text-decoration:none;text-align:center" href="/promoters.html">${t('login')}</a></div>`;return}
+ const inp=(k,lab,type='text',ac='')=>`<label>${lab}</label><input data-f="${k}" type="${type}" autocomplete="${ac}" value="${fv(k)}">`;
+ $('#app').innerHTML=`<h1>${t('h')}</h1><p class="sub">${t('s')}</p>
+ <div class="card"><h2>${t('id')}</h2><div class="two"><div>${inp('first',t('fn'),'text','given-name')}</div><div>${inp('last',t('ln'),'text','family-name')}</div></div>${inp('email',t('em'),'email','email')}${inp('pw',t('pw'),'password','new-password')}${inp('pw2',t('pw2'),'password','new-password')}<div class="note">${t('pwh')}</div></div>
+ <div class="card"><h2>${t('ad')}</h2>${inp('street',t('st'),'text','street-address')}<div class="two"><div>${inp('zip',t('zip'),'text','postal-code')}</div><div>${inp('city',t('city'),'text','address-level2')}</div></div>${inp('country',t('co'),'text','country-name')}</div>
+ <div class="card"><h2>${t('doc')}</h2><div class="seg"><button class="${S.doc==='id'?'on':''}" onclick="keep();S.doc='id';draw()">${t('idc')}</button><button class="${S.doc==='passport'?'on':''}" onclick="keep();S.doc='passport';draw()">${t('pp')}</button></div>
+ ${up('front',S.doc==='id'?t('front'):t('ppg'))}${S.doc==='id'?up('back',t('back')):''}<div class="note">${t('dh')}<br>🔒 ${t('priv')}</div></div>
+ <input class="hp" data-f="website" tabindex="-1" autocomplete="off">
+ <label class="chk"><input type="checkbox" data-f="cons" ${S.fv.cons?'checked':''}><span>${t('cons')}</span></label>
+ <div class="err">${esc(S.err)}</div><button class="btn" id="go" ${S.busy?'disabled':''} onclick="send()">${S.busy?t('wait'):t('send')}</button>`}
+async function send(){keep();const v=S.fv;S.err='';
+ if(!(v.first||'').trim()||!(v.last||'').trim()||!(v.email||'').trim()||!(v.street||'').trim()||!(v.city||'').trim()||!(v.country||'').trim()||!v.pw){S.err=t('e_req')}
+ else if(v.pw.length<8){S.err=t('e_pwl')}else if(v.pw!==v.pw2){S.err=t('e_pw')}
+ else if(!S.front||(S.doc==='id'&&!S.back)){S.err=t('e_doc')}else if(!v.cons){S.err=t('e_cons')}
+ if(S.err){draw();return}
+ S.busy=true;draw();
+ try{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({first:v.first,last:v.last,email:v.email,password:v.pw,street:v.street,zip:v.zip,city:v.city,country:v.country,docType:S.doc,front:S.front.url,back:S.doc==='id'?S.back.url:null,website:v.website||''})});
+  const j=await r.json().catch(()=>({}));S.busy=false;if(r.ok&&j.ok){S.done=true;S.fv={};S.front=S.back=null}else S.err=j.error||t('e_net')}catch(e){S.busy=false;S.err=t('e_net')}
+ draw()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{keep();L=b.dataset.l;try{localStorage.setItem('lz_jl',L)}catch(e){}draw()});
+draw();
+</script></body></html>
