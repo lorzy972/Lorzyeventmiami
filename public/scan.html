@@ -17,6 +17,8 @@ input:focus,select:focus{outline:2px solid #17171a22;border-color:var(--tx)}
 .b2{background:#fff;color:var(--tx);border:1px solid #d7d7d0;border-radius:8px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .mu{color:var(--mu);font-size:13px}.big{font-size:38px;font-weight:800;text-align:center;letter-spacing:-.5px;margin:6px 0}
 .row{display:flex;gap:8px}.row>*{flex:1}
+#res .row .btn{padding:24px 16px;font-size:22px;border-radius:16px;min-height:76px}
+#res .b2{min-height:44px}
 .p{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
 #ov{position:fixed;inset:0;z-index:9;background:#000;display:none;flex-direction:column}
 #ov video{flex:1;min-height:0;width:100%;object-fit:cover}
@@ -57,7 +59,7 @@ async function lookup(q){try{await loadBk()}catch(e){}return find(q)}
 async function manual(){const q=$('#mc').value;const r=await lookup(q);if(!r.length){openOv();show(null);return}openOv();r.length===1?show(r[0]):pickList(r)}
 function openOv(){$('#ov').style.display='flex';$('#v').style.display='none'}
 function pickList(r){$('#res').innerHTML=r.map(p=>`<div class="p"><span>${esc(p.first)} ${esc(p.last)}<br><span class="mu">#${p.id.slice(0,6).toUpperCase()} · ${p.paid?'paid':'NOT paid'}${p.in?' · already in':''}</span></span><button class="b2" onclick="show(find('${p.id}')[0])">Open</button></div>`).join('')}
-const card=(col,t,n,i,btns)=>`<div style="border:1.5px solid ${col};background:${col}14;border-radius:10px;padding:16px;text-align:center"><div style="color:${col};font-weight:800;letter-spacing:2px">${t}</div><div style="font-size:26px;font-weight:700;margin:4px 0">${n}</div><div class="mu">${i}</div></div><div class="row" style="margin-top:10px">${btns||''}<button class="b2" onclick="nextScan()">Next</button></div>`;
+let cardTok=0;const card=(col,t,n,i,btns)=>{const k=++cardTok;if(!btns)setTimeout(()=>{if(k===cardTok&&busy&&stream)nextScan()},2600);return `<div style="position:relative;border:1.5px solid ${col};background:${col}14;border-radius:10px;padding:16px;text-align:center"><button class="b2" style="position:absolute;top:6px;right:6px;width:40px;height:40px;padding:0;font-size:18px" onclick="nextScan()" aria-label="Close">✕</button><div style="color:${col};font-weight:800;letter-spacing:2px">${t}</div><div style="font-size:26px;font-weight:700;margin:4px 0">${n}</div><div class="mu">${i}</div></div>${btns?`<div class="row" style="margin-top:10px">${btns}</div>`:''}`};
 function show(p){if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}const r=$('#res');
  if(!p){r.innerHTML=card('#b3362a','NOT FOUND','Unknown ticket','');return}
  if(p.grpId){gsel=null;showGroup(p);return}
@@ -67,7 +69,7 @@ function show(p){if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}const 
  else if(p.in)r.innerHTML=card('#a5651b','ALREADY IN',nm,info+'<br>Entered at '+new Date(p.in).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
  else if(p.paid)r.innerHTML=card('#1f7a4d','VALID',nm,info,`<button class="btn" onclick="checkIn('${p.id}',0)">Check in</button>`);
  else r.innerHTML=card('#b3362a','NOT PAID',nm,info+'<br>Amount due: $'+((p.sex==='F'?e.priceF:e.priceG)-(+p.off||0)),`<button class="b2" onclick="checkIn('${p.id}',1)">Paid cash · check in</button>`)}
-async function autoIn(p){const info=`${esc(evName(p.ev||'main'))}<br>${p.sex==='F'?'Girl':'Guy'}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`;await checkIn(p.id,0,info);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}setTimeout(()=>{if(busy&&stream&&$('#res').dataset.auto===p.id)nextScan()},2500)}
+async function autoIn(p){const info=`${esc(evName(p.ev||'main'))}<br>${p.sex==='F'?'Girl':'Guy'}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`;await checkIn(p.id,0,info);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}setTimeout(()=>{if(busy&&stream&&$('#res').dataset.auto===p.id)nextScan()},1300)}
 async function checkIn(id,cash,info){const{data}=await SB.from('bookings').select('data').eq('id',id).single();if(!data)return alert('Not found');
  if(data.data.in){show({id,...data.data});return}
  const v={...data.data,in:Date.now(),...(cash?{paid:true,paidAt:Date.now(),via:'cash'}:{})};const{error}=await SB.from('bookings').update({data:v}).eq('id',id);if(error)return alert(error.message);
@@ -81,15 +83,15 @@ function showGroup(h){const r=$('#res'),M=gm(h.grpId),F=M.filter(b=>b.sex==='F')
  if(!M.length){r.innerHTML=card('#b3362a','NOT PAID',nm,'');return}
  if(!rF&&!rG){r.innerHTML=card('#a5651b','ALL ALREADY IN',nm,'Total '+w(F.length,G.length));return}
  if(!gsel||gsel.id!==h.grpId)gsel={id:h.grpId,f:rF,g:rG};gsel.f=Math.min(gsel.f,rF);gsel.g=Math.min(gsel.g,rG);
- const st=(k,l,n,max)=>`<div style="flex:1;text-align:center"><div class="mu">${l} (${max} left)</div><div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px"><button class="b2" style="width:46px;height:46px;font-size:22px" onclick="gStep('${k}',-1)">−</button><b style="font-size:30px;min-width:34px">${n}</b><button class="b2" style="width:46px;height:46px;font-size:22px" onclick="gStep('${k}',1)">+</button></div></div>`;
+ const st=(k,l,n,max)=>`<div style="flex:1;text-align:center"><div class="mu">${l} (${max} left)</div><div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px"><button class="b2" style="width:62px;height:62px;font-size:28px" onclick="gStep('${k}',-1)">−</button><b style="font-size:30px;min-width:34px">${n}</b><button class="b2" style="width:62px;height:62px;font-size:28px" onclick="gStep('${k}',1)">+</button></div></div>`;
  r.innerHTML=`<div style="border:1.5px solid #1f7a4d;background:#1f7a4d14;border-radius:10px;padding:14px;text-align:center"><div style="color:#1f7a4d;font-weight:800;letter-spacing:2px">GROUP TICKET</div><div style="font-size:20px;font-weight:700;margin:2px 0">${nm}</div><div class="mu">${esc(evName(h.ev||'main'))}</div><div style="font-size:16px;margin:6px 0;font-weight:600">Total: ${w(F.length,G.length)}</div><div class="mu">Already in: ${w(inF,inG)}</div></div>
  <div style="display:flex;gap:10px;margin-top:12px">${st('f','Girls',gsel.f,rF)}${st('g','Guys',gsel.g,rG)}</div>
- <div class="row" style="margin-top:12px"><button class="btn" ${gsel.f+gsel.g?'':'disabled style="opacity:.4"'} onclick="grpIn()">Check in ${gsel.f+gsel.g}</button><button class="b2" onclick="nextScan()">Next</button></div>`;
+ <div class="row" style="margin-top:12px"><button class="btn" ${gsel.f+gsel.g?'':'disabled style="opacity:.4"'} onclick="grpIn()">Check in ${gsel.f+gsel.g}</button></div><div style="text-align:center;margin-top:8px"><button class="b2" style="border:0;background:none;color:#8a8a84" onclick="nextScan()">✕ Cancel</button></div>`;
  r.dataset.grp=h.grpId}
 function gStep(k,d){const id=gsel.id,h=bk.find(b=>b.id===id);if(!h)return;const M=gm(id),rem=k==='f'?M.filter(b=>b.sex==='F'&&!b.in).length:M.filter(b=>b.sex!=='F'&&!b.in).length;gsel[k]=Math.max(0,Math.min(rem,gsel[k]+d));showGroup(h)}
 async function grpIn(){if(!gsel)return;const M=gm(gsel.id),ts=Date.now(),pickF=M.filter(b=>b.sex==='F'&&!b.in).slice(0,gsel.f),pickG=M.filter(b=>b.sex!=='F'&&!b.in).slice(0,gsel.g),all=[...pickF,...pickG];if(!all.length)return;
  const res=await Promise.all(all.map(b=>{const{id,...d}=b;d.in=ts;return SB.from('bookings').update({data:d}).eq('id',b.id)}));const er=res.find(x=>x.error);if(er)return alert(er.error.message);
- const h=bk.find(b=>b.id===gsel.id)||{};$('#res').innerHTML=card('#1f7a4d','CHECKED IN',h.first==='Groupe'?'Group · '+esc(h.last||''):esc(h.first)+' '+esc(h.last),pickF.length+' girl'+(pickF.length===1?'':'s')+' · '+pickG.length+' guy'+(pickG.length===1?'':'s'));gsel=null;loadBk();setTimeout(()=>{if(busy&&stream)nextScan()},2500)}
+ const h=bk.find(b=>b.id===gsel.id)||{};$('#res').innerHTML=card('#1f7a4d','CHECKED IN',h.first==='Groupe'?'Group · '+esc(h.last||''):esc(h.first)+' '+esc(h.last),pickF.length+' girl'+(pickF.length===1?'':'s')+' · '+pickG.length+' guy'+(pickG.length===1?'':'s'));gsel=null;loadBk();setTimeout(()=>{if(busy&&stream)nextScan()},1200)}
 async function undoMany(ids){for(const id of ids.split(',')){const p=bk.find(b=>b.id===id);if(!p)continue;const{id:_,...r}=p;r.in=null;await SB.from('bookings').update({data:r}).eq('id',id)}loadBk()}
 async function undo(id){const p=bk.find(b=>b.id===id);if(!p)return;const{id:_,...r}=p;r.in=null;await SB.from('bookings').update({data:r}).eq('id',id);loadBk()}
 
