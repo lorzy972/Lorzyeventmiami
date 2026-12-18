@@ -313,7 +313,8 @@ async function init(){const{data}=await SB.auth.getSession();if(!data.session){s
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return alert('Email ou mot de passe incorrect');init()}
 async function forgot(){const e=$('#em').value.trim();if(!e)return alert("Écris d'abord ton email dans la case au-dessus.");const{error}=await SB.auth.resetPasswordForEmail(e,{redirectTo:SITE+'dashboard.html'});alert(error?error.message:"Si ce compte existe, un email de réinitialisation vient d'être envoyé. Ouvre le lien depuis ton téléphone.")}
 async function setPw(){const a=$('#np1').value,b=$('#np2').value;if(a.length<10)return alert('10 caractères minimum.');if(a!==b)return alert('Les deux mots de passe sont différents.');const{error}=await SB.auth.updateUser({password:a});if(error)return alert(error.message);window._pwdone=1;history.replaceState(null,'',location.pathname);init()}
-async function logout(){await SB.auth.signOut();location.hash='';location.reload()}
+const hardOut=async()=>{try{await Promise.race([SB.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,1500))])}catch(e){}try{Object.keys(localStorage).filter(k=>/^sb-.*(auth-token|code-verifier)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}};
+async function logout(){await hardOut();location.hash='';location.reload()}
 async function loadAll(only){const names=['cfg','bookings','promoters','photos','team','promoter_apps'].filter(n=>!only||only.includes(n));
  const R=await Promise.all(names.map(n=>SB.from(n).select('id,data')));const m=r=>(r.data||[]).map(x=>({id:x.id,...x.data}));
  names.forEach((n,i)=>{const L=m(R[i]);

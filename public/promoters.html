@@ -86,7 +86,9 @@ async function load(){
 async function login(){const e=$('#em').value.trim(),p=$('#pw').value;err='';if(!e||!p){err=t('bad');render();return}
  const r=await SB.auth.signInWithPassword({email:e,password:p});if(r.error){err=t('bad');render();return}
  err='';await load()}
-async function logout(){await SB.auth.signOut();try{localStorage.removeItem('pc');localStorage.removeItem('pk')}catch(e){}legacy={c:'',k:''};D=null;state='login';render()}
+
+const hardOut=async()=>{try{await Promise.race([SB.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,1500))])}catch(e){}try{Object.keys(localStorage).filter(k=>/^sb-.*(auth-token|code-verifier)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}};
+async function logout(){await hardOut();try{localStorage.removeItem('pc');localStorage.removeItem('pk')}catch(e){}legacy={c:'',k:''};D=null;state='login';render()}
 async function sendReset(){const e=$('#em').value.trim();err='';if(!e){err=t('bad');render();return}
  try{await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify({email:e,lang:L})})}catch(x){}
  info=t('fgok');render()}
