@@ -97,7 +97,7 @@ async function saveNp(){const a=$('#n1').value,b=$('#n2').value;err='';if(a.leng
  history.replaceState(null,'',location.pathname);info=t('npok');state='load';await load()}
 function langBtns(){return `<div class="lg">${LNG.map(l=>`<button class="pill ${L===l?'on':''}" onclick="setL('${l}')">${l.toUpperCase()}</button>`).join('')}</div>`}
 function setL(l){L=l;try{localStorage.setItem('lz_lang',l)}catch(e){}document.documentElement.lang=l;render()}
-const head=(sub2)=>`<div class="hd"><div class="in"><img src="/favicon.png" alt=""><div><b>Lorzy Event</b><small>${sub2||'Espace promoteur'}</small></div>${langBtns()}</div></div>`;
+const head=(sub2)=>`<div class="hd"><div class="in"><img src="/favicon.png" alt=""><div><b>${esc((D&&D.name)||'Lorzy Event')}</b><small>${sub2||'Espace promoteur'}</small></div>${langBtns()}</div></div>`;
 
 const genC=id=>(D.gen||[]).filter(g=>g.ev===id).reduce((a,g)=>({F:a.F+(+g.nF||0),G:a.G+(+g.nG||0)}),{F:0,G:0});
 function salesBy(){const m={};(D.sales||[]).forEach(s=>{(m[s.ev]=m[s.ev]||[]).push(s)});return m}
