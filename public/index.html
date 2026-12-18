@@ -124,13 +124,18 @@ body.pub *{box-sizing:border-box}
 .pb-past .t{font-weight:600;margin-top:10px;font-size:15px;line-height:1.15}
 .pb-past .m{color:var(--mu);font-size:12px;letter-spacing:.06em;margin-top:2px}
 /* contact */
-.pb-ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.pb-cb{display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:170px;background:var(--cd);border:1px solid var(--ln);border-radius:24px;padding:22px;text-decoration:none;color:var(--tx)}
-a.pb-cb:hover{border-color:var(--cy)}
-.pb-cb .k{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--pk)}
+.pb-cgrid{display:flex;flex-direction:column;max-width:760px;border-top:1px solid var(--ln)}
+.pb-cb{display:flex;align-items:center;gap:16px;padding:22px 4px;border-bottom:1px solid var(--ln);text-decoration:none;color:var(--tx);min-width:0}
+.pb-cb>div:nth-child(2){flex:1;min-width:0}
+a.pb-cb{transition:padding .25s,background .25s}a.pb-cb:hover{padding-left:12px;background:#ffffff08}
+.pb-cb .k{flex:0 0 96px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pk)}
 .pb-cb:nth-child(even) .k{color:var(--cy)}
-.pb-cb .v{font-size:22px;font-weight:700;line-height:1.15;word-break:break-word}
-.pb-cb .s{font-size:13px;color:var(--mu);margin-top:6px}
+.pb-cb .v{font-size:19px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.pb-cb .s{font-size:13px;color:var(--mu);margin-top:4px}
+.pb-cb .go{flex:0 0 auto;font-size:20px;color:var(--mu)}
+a.pb-cb:hover .go{color:var(--pk)}
+.pb-cth{font-size:clamp(30px,6vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 10px;color:#fff}
+@media(max-width:560px){.pb-cb{flex-direction:column;align-items:flex-start;gap:6px;padding:18px 2px;position:relative}.pb-cb .k{flex:none}.pb-cb .go{position:absolute;right:2px;top:18px}.pb-cb .v{padding-right:28px}}
 .pb-ft{margin-top:84px;border-top:1px solid var(--ln);padding:34px 0 44px}
 .pb-ft .pb-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .pb-ft img{height:54px;width:auto}
@@ -530,7 +535,7 @@ function contactSec(){const co=site().co||{},i=igh(),wa=ctc(),mail=co.email,B=[]
  if(wa)B.push([wa.includes('wa.me')?t('wa'):t('msg'),t('chat'),t('chat_s'),wa]);
  if(mail)B.push([t('mail'),mail,t('mail_s'),'mailto:'+mail]);
  B.push([t('based'),co.addr||'Miami, FL',co.name||'Lorzy Events LLC','']);
- return `<section class="pb-sec" id="contact"><div class="pb-wrap"><h2 class="pb-bandt">${t('ct_t')}</h2><p class="pb-subt">${t('ct_s')}</p><div class="pb-ct">${B.map(([k,v,s,u])=>{const inner=`<div class="k">${esc(k)}</div><div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;return u?`<a class="pb-cb" href="${esc(u)}" ${u.startsWith('http')?'target="_blank" rel="noopener"':''}>${inner}</a>`:`<div class="pb-cb">${inner}</div>`}).join('')}</div></div></section>`}
+ return `<section class="pb-sec" id="contact"><div class="pb-wrap"><h2 class="pb-cth">${t('ct_t')}</h2><p class="pb-subt">${t('ct_s')}</p><div class="pb-cgrid">${B.map(([k,v,s,u])=>{const inner=`<div class="k">${esc(k)}</div><div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>${u?'<span class="go">'+ARW+'</span>':''}`;return u?`<a class="pb-cb" href="${esc(u)}" ${u.startsWith('http')?'target="_blank" rel="noopener"':''}>${inner}</a>`:`<div class="pb-cb">${inner}</div>`}).join('')}</div></div></section>`}
 const footV=()=>{const co=site().co||{};return `<footer class="pb-ft"><div class="pb-wrap"><img src="${IMG_LOGO}" alt=""><p>© ${new Date().getFullYear()} ${esc(co.name||'Lorzy Events')} · Miami, FL. ${t('rights')}</p></div></footer>`};
 let dsel='',tsel='';
 const TPL={boat:'Boat party',house:'House party'};
@@ -630,7 +635,7 @@ async function loadTicket(id){let d=null,er='';try{const r=await SB.rpc('get_tic
 
 /* scroll reveal */
 const rvSeen=new Set();let rvIO=null;
-function revealScan(){const sel='.pb-sec .pb-bandt,.pb-sec .pb-subt,.pb-ds,.pb-card,.pb-rbw,.pb-cb,.pb-stp>div,.pb-ev>div,.pb-back,.pb-ft .pb-wrap',pk=picked?'e'+curEv:tid()?'t':'h';
+function revealScan(){const sel='.pb-sec .pb-bandt,.pb-sec .pb-cth,.pb-sec .pb-subt,.pb-ds,.pb-card,.pb-rbw,.pb-cb,.pb-stp>div,.pb-ev>div,.pb-back,.pb-ft .pb-wrap',pk=picked?'e'+curEv:tid()?'t':'h';
  if(!rvIO&&'IntersectionObserver' in window)rvIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const e=en.target;e.classList.add('in');rvSeen.add(e.dataset.rk);rvIO.unobserve(e)}}),{rootMargin:'0px 0px -6% 0px',threshold:.08});
  [...document.querySelectorAll(sel)].forEach((e,i)=>{if(e.closest('.pb-hero')||e.classList.contains('pb-rv'))return;const k=pk+':'+i;e.classList.add('pb-rv');
   if(!rvIO||rvSeen.has(k)){e.classList.add('in');return}e.dataset.rk=k;e.style.transitionDelay=(i%3)*70+'ms';rvIO.observe(e)})}
