@@ -44,7 +44,7 @@ $('#app').innerHTML=`<div class="top"><img src="data:image/webp;base64,UklGRtYqA
 <div class="big">${inn.length} <span class="mu" style="font-size:16px">in / ${pd.length} paid</span></div>
 <button class="btn" style="margin-top:12px" onclick="openScan()">Scan QR code</button></div>
 <div class="card"><div class="mu" style="margin-bottom:6px">No camera? Type the 6-character code or a name</div><div class="row"><input id="mc" placeholder="A1B2C3 or name" style="margin:0"><button class="b2" style="flex:0 0 90px" onclick="manual()">Check</button></div></div>
-<div class="card"><div class="mu">Last check-ins</div>${rec.map(x=>{const p=x.rows[0],g=p.grpId,nF=x.rows.filter(b=>b.sex==='F').length,nG=x.rows.length-nF;return `<div class="p"><span>${g?'Group · '+esc(p.last||'')+' · '+nF+'F '+nG+'G':esc(p.first)+' '+esc(p.last)}<br><span class="mu">${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></span><button class="b2" onclick="undoMany('${x.rows.map(b=>b.id).join(',')}')">Undo</button></div>`}).join('')||'<p class="mu">Nobody yet.</p>'}</div>
+<div class="card"><div class="mu">Last check-ins</div>${rec.map(x=>{const p=x.rows[0],g=p.grpId,nF=x.rows.filter(b=>b.sex==='F').length,nG=x.rows.length-nF;return `<div class="p"><span>${g?(p.first==='Groupe'?'Group · '+esc(p.last||''):esc(p.first)+' '+esc((p.last||'').replace(/ \+\d+$/,''))+' · Group')+' · '+nF+'F '+nG+'G':esc(p.first)+' '+esc(p.last)}<br><span class="mu">${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></span><button class="b2" onclick="undoMany('${x.rows.map(b=>b.id).join(',')}')">Undo</button></div>`}).join('')||'<p class="mu">Nobody yet.</p>'}</div>
 <p style="text-align:center"><button class="b2" onclick="logout()">Log out</button></p>`}
 
 function find(c){const s=c.replace(/^LORZY-/i,'').trim();if(!s)return[];const u=s.toUpperCase();
@@ -70,10 +70,11 @@ async function checkIn(id,cash,info){const{data}=await SB.from('bookings').selec
  $('#res').dataset.auto=id;$('#res').innerHTML=card('#1f7a4d','CHECKED IN',esc(v.first+' '+v.last),info||'');loadBk()}
 
 /* ----- ticket de groupe : un QR, X filles + Y mecs, entrées partielles ----- */
-const gm=id=>bk.filter(b=>b.grpId===id);
-function showGroup(h){const r=$('#res'),M=gm(h.grpId),F=M.filter(b=>b.sex==='F'),G=M.filter(b=>b.sex!=='F'),inF=F.filter(b=>b.in).length,inG=G.filter(b=>b.in).length,rF=F.length-inF,rG=G.length-inG,nm='Group · '+esc(h.last||''),
+const gm=id=>bk.filter(b=>b.grpId===id&&b.paid);
+function showGroup(h){const r=$('#res'),M=gm(h.grpId),F=M.filter(b=>b.sex==='F'),G=M.filter(b=>b.sex!=='F'),inF=F.filter(b=>b.in).length,inG=G.filter(b=>b.in).length,rF=F.length-inF,rG=G.length-inG,nm=h.first==='Groupe'?'Group · '+esc(h.last||''):esc(h.first)+' '+esc(h.last)+' · Group',
  w=(a,b)=>a+' girl'+(a===1?'':'s')+' · '+b+' guy'+(b===1?'':'s');
  if((h.ev||'main')!==cur){r.innerHTML=card('#a5651b','WRONG EVENT',nm,esc(evName(h.ev||'main')));return}
+ if(!M.length){r.innerHTML=card('#b3362a','NOT PAID',nm,'');return}
  if(!rF&&!rG){r.innerHTML=card('#a5651b','ALL ALREADY IN',nm,'Total '+w(F.length,G.length));return}
  if(!gsel||gsel.id!==h.grpId)gsel={id:h.grpId,f:rF,g:rG};gsel.f=Math.min(gsel.f,rF);gsel.g=Math.min(gsel.g,rG);
  const st=(k,l,n,max)=>`<div style="flex:1;text-align:center"><div class="mu">${l} (${max} left)</div><div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px"><button class="b2" style="width:46px;height:46px;font-size:22px" onclick="gStep('${k}',-1)">−</button><b style="font-size:30px;min-width:34px">${n}</b><button class="b2" style="width:46px;height:46px;font-size:22px" onclick="gStep('${k}',1)">+</button></div></div>`;
@@ -84,7 +85,7 @@ function showGroup(h){const r=$('#res'),M=gm(h.grpId),F=M.filter(b=>b.sex==='F')
 function gStep(k,d){const id=gsel.id,h=bk.find(b=>b.id===id);if(!h)return;const M=gm(id),rem=k==='f'?M.filter(b=>b.sex==='F'&&!b.in).length:M.filter(b=>b.sex!=='F'&&!b.in).length;gsel[k]=Math.max(0,Math.min(rem,gsel[k]+d));showGroup(h)}
 async function grpIn(){if(!gsel)return;const M=gm(gsel.id),ts=Date.now(),pickF=M.filter(b=>b.sex==='F'&&!b.in).slice(0,gsel.f),pickG=M.filter(b=>b.sex!=='F'&&!b.in).slice(0,gsel.g),all=[...pickF,...pickG];if(!all.length)return;
  const res=await Promise.all(all.map(b=>{const{id,...d}=b;d.in=ts;return SB.from('bookings').update({data:d}).eq('id',b.id)}));const er=res.find(x=>x.error);if(er)return alert(er.error.message);
- const h=bk.find(b=>b.id===gsel.id)||{};$('#res').innerHTML=card('#1f7a4d','CHECKED IN','Group · '+esc(h.last||''),pickF.length+' girl'+(pickF.length===1?'':'s')+' · '+pickG.length+' guy'+(pickG.length===1?'':'s'));gsel=null;loadBk();setTimeout(()=>{if(busy&&stream)nextScan()},2500)}
+ const h=bk.find(b=>b.id===gsel.id)||{};$('#res').innerHTML=card('#1f7a4d','CHECKED IN',h.first==='Groupe'?'Group · '+esc(h.last||''):esc(h.first)+' '+esc(h.last),pickF.length+' girl'+(pickF.length===1?'':'s')+' · '+pickG.length+' guy'+(pickG.length===1?'':'s'));gsel=null;loadBk();setTimeout(()=>{if(busy&&stream)nextScan()},2500)}
 async function undoMany(ids){for(const id of ids.split(',')){const p=bk.find(b=>b.id===id);if(!p)continue;const{id:_,...r}=p;r.in=null;await SB.from('bookings').update({data:r}).eq('id',id)}loadBk()}
 async function undo(id){const p=bk.find(b=>b.id===id);if(!p)return;const{id:_,...r}=p;r.in=null;await SB.from('bookings').update({data:r}).eq('id',id);loadBk()}
 
