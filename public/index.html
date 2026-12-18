@@ -371,7 +371,28 @@ body.pub #pb-buy{padding-bottom:90px}
 /* v6: bande bleue en horizontal sur mobile */
 @media(max-width:720px){.pb-stp{grid-template-columns:repeat(3,1fr);gap:8px;padding:34px 12px}.pb-stp div{flex-direction:column;text-align:center;gap:10px;font-size:12.5px;line-height:1.25}.pb-stp b{flex:0 0 36px;width:36px;height:36px;font-size:16px}.pb-stp span{display:inline}}
 
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap"></head><body><div class="w" id="app"></div>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap"><style>
+.pb-hd .pb-wrap{gap:30px}
+.pb-nl{display:flex;gap:30px;align-items:center}
+.pb-nl a{font:600 16px 'Poppins',system-ui,sans-serif;color:#ffffffb8;text-decoration:none;cursor:pointer;letter-spacing:0;text-transform:none;transition:color .2s}
+.pb-nl a:hover{color:#fff}
+.pb-hr{display:flex;align-items:center;gap:12px;margin-left:auto}
+.pb-rel{position:relative}
+.pb-lc{width:46px;height:46px;border-radius:50%;background:none;border:1.5px solid #ffffff2e;color:#fff;font:700 13px 'Poppins',system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;transition:border-color .2s,background .2s}
+.pb-lc:hover{border-color:#ffffff80;background:#ffffff0d}
+.pb-ct{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 24px;border-radius:999px;border:1.5px solid #ffffff2e;color:#fff;font:600 15px 'Poppins',system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
+.pb-ct:hover{border-color:#ffffff80;background:#ffffff0d}
+.pb-bg{width:46px;height:46px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;padding:0 10px}
+.pb-bg i{display:block;height:2.5px;background:#fff;border-radius:2px;width:26px;transition:width .2s}.pb-bg i+i{width:16px}.pb-bg:hover i+i{width:26px}
+.pb-pop{position:absolute;right:0;top:calc(100% + 12px);min-width:170px;background:#0c0c10;border:1px solid #ffffff22;border-radius:16px;padding:8px;display:none;flex-direction:column;box-shadow:0 18px 50px #000c;z-index:40}
+.pb-pop.on{display:flex}
+.pb-pop button,.pb-pop a{display:block;width:100%;text-align:left;background:none;border:0;color:#ffffffc8;font:600 14px 'Poppins',system-ui,sans-serif;padding:11px 14px;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pb-pop button:hover,.pb-pop a:hover{background:#ffffff12;color:#fff}
+.pb-pop button.cur{color:var(--pk)}
+.pb-pop.m{min-width:220px}
+@media(max-width:720px){.pb-nl{display:none}.pb-hd .pb-wrap{gap:10px}.pb-hr{gap:8px}.pb-lc{width:40px;height:40px;font-size:12px}.pb-ct{height:40px;padding:0 16px;font-size:13px}.pb-bg{width:36px;height:40px;padding:0 6px}}
+</style>
+</head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -483,7 +504,12 @@ function goSec(id){const go=()=>{if(id==='top')window.scrollTo({top:0,behavior:'
  if(picked||tid()){history.pushState(null,'',location.pathname+location.search);picked=false;packSel='';resetBuy();tk=null;tkLoad=false;render();setTimeout(go,40)}else go()}
 /* layout pieces */
 const langSel=()=>`<select class="pb-lang" aria-label="Language" onchange="setLang(this.value)">${[['en','EN'],['fr','FR'],['it','IT'],['es','ES']].map(([k,v])=>`<option value="${k}" ${L===k?'selected':''}>${v}</option>`).join('')}</select>`;
-const hdr=()=>{const i=igh();return `<header class="pb-hd"><div class="pb-wrap"><img class="pb-lg" src="${IMG_LOGO}" alt="Lorzy Event" onclick="goSec('top')"><nav class="pb-nav"><a href="#" onclick="goSec('events');return false">${t('ev')}</a>${i?`<a class="hm" href="https://instagram.com/${esc(i)}" target="_blank" rel="noopener">@${esc(i)}</a>`:''}<a class="pb-btn" href="#" onclick="goSec('contact');return false">${t('contact')}</a>${langSel()}</nav></div></header>`};
+const LN={en:'English',fr:'Français',it:'Italiano',es:'Español'};
+const ARW='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function closeMenus(){document.querySelectorAll('.pb-pop.on').forEach(x=>x.classList.remove('on'))}
+function tgMenu(k,ev){if(ev)ev.stopPropagation();const e=document.getElementById('pb-p'+k),was=e&&e.classList.contains('on');closeMenus();if(e&&!was)e.classList.add('on')}
+document.addEventListener('click',e=>{if(!e.target.closest('.pb-hr'))closeMenus()});
+const hdr=()=>{const i=igh();return `<header class="pb-hd"><div class="pb-wrap"><img class="pb-lg" src="${IMG_LOGO}" alt="Lorzy Event" onclick="goSec('top')"><nav class="pb-nl"><a href="#" onclick="goSec('events');return false">${t('ev')}</a></nav><div class="pb-hr"><div class="pb-rel"><button type="button" class="pb-lc" aria-label="Language" onclick="tgMenu('l',event)">${L.toUpperCase()}</button><div class="pb-pop" id="pb-pl">${Object.keys(LN).filter(k=>I18N[k]).map(k=>`<button type="button" class="${L===k?'cur':''}" onclick="closeMenus();setLang('${k}')">${LN[k]}</button>`).join('')}</div></div><a class="pb-ct" href="#" onclick="closeMenus();goSec('contact');return false">${t('contact')} ${ARW}</a><div class="pb-rel"><button type="button" class="pb-bg" aria-label="Menu" onclick="tgMenu('m',event)"><i></i><i></i></button><div class="pb-pop m" id="pb-pm"><a href="#" onclick="closeMenus();goSec('events');return false">${t('ev')}</a>${i?`<a href="https://instagram.com/${esc(i)}" target="_blank" rel="noopener">Instagram @${esc(i)} ${ARW}</a>`:''}<a href="#" onclick="closeMenus();goSec('contact');return false">${t('contact')}</a></div></div></div></div></header>`};
 const mqV=()=>{const r=[...t('mq'),...t('mq')].map(x=>`<span>${x}</span><i>•</i>`).join('');return `<div class="pb-tl"><div class="mqi">${r}${r}</div></div>`};
 const stepsV=()=>`<div class="pb-tl cy"><div class="pb-stp"><div><b>1</b><span>${t('st1')}</span></div><div><b>2</b><span>${t('st2')}</span></div><div><b>3</b><span>${t('st3')}</span></div></div></div>`;
 let fp=true;setTimeout(()=>{fp=false},3000);
