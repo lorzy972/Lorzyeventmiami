@@ -462,6 +462,14 @@ body.pub #pb-buy{padding-bottom:90px}
 .pb-hero.an h1 span{animation-delay:calc(var(--i)*.13s + .1s - var(--el,0s))}
 .pb-hero.an p{animation-delay:calc(.55s - var(--el,0s))}
 .pb-hero.an .pb-cta{animation-delay:calc(.7s - var(--el,0s))}
+/* hero : logo de fond visible tout de suite et plus vivant, intro plus rapide */
+.pb-hero::before{animation:pbwm2 5s ease-in-out infinite alternate,pbwi2 .35s ease-out both;opacity:.3}
+@keyframes pbwm2{0%{transform:translate(-53%,-48%) scale(.95) rotate(-4deg);-webkit-mask-position:100% 0;mask-position:100% 0;opacity:.24}100%{transform:translate(-47%,-52%) scale(1.14) rotate(4deg);-webkit-mask-position:0 0;mask-position:0 0;opacity:.5}}
+@keyframes pbwi2{from{filter:blur(10px);opacity:0}to{filter:blur(0)}}
+.pb-hero.an .pb-pill{animation-duration:.45s}
+.pb-hero.an h1 span{animation-duration:.55s;animation-delay:calc(var(--i)*.07s - var(--el,0s))}
+.pb-hero.an p{animation-duration:.5s;animation-delay:calc(.25s - var(--el,0s))}
+.pb-hero.an .pb-cta{animation-duration:.5s;animation-delay:calc(.35s - var(--el,0s))}
 </style></head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -588,7 +596,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.pb-hr'))closeMenus(
 const hdr=()=>{const i=igh();return `<header class="pb-hd"><div class="pb-wrap"><img class="pb-lg" src="${IMG_LOGO}" alt="Lorzy Event" onclick="goSec('top')"><nav class="pb-nl"><a href="#" onclick="goSec('events');return false">${t('ev')}</a></nav><div class="pb-hr"><div class="pb-rel"><button type="button" class="pb-lc" aria-label="Language" onclick="tgMenu('l',event)">${L.toUpperCase()}</button><div class="pb-pop" id="pb-pl">${Object.keys(LN).filter(k=>I18N[k]).map(k=>`<button type="button" class="${L===k?'cur':''}" onclick="closeMenus();setLang('${k}')">${LN[k]}</button>`).join('')}</div></div><a class="pb-ct" href="#" onclick="closeMenus();goSec('contact');return false">${t('contact')} ${ARW}</a><div class="pb-rel"><button type="button" class="pb-bg" aria-label="Menu" onclick="tgMenu('m',event)"><i></i><i></i></button><div class="pb-pop m" id="pb-pm"><a href="#" onclick="closeMenus();goSec('events');return false">${t('ev')}</a>${i?`<a href="https://instagram.com/${esc(i)}" target="_blank" rel="noopener">Instagram @${esc(i)} ${ARW}</a>`:''}<a href="#" onclick="closeMenus();goSec('contact');return false">${t('contact')}</a></div></div></div></div></header>`};
 const mqV=()=>{const r=[...t('mq'),...t('mq')].map(x=>`<span>${x}</span><i>•</i>`).join('');return `<div class="pb-tl"><div class="mqi">${r}${r}</div></div>`};
 const stepsV=()=>`<div class="pb-tl cy"><div class="pb-stp"><div><b>1</b><span>${t('st1')}</span></div><div><b>2</b><span>${t('st2')}</span></div><div><b>3</b><span>${t('st3')}</span></div></div></div>`;
-let fp=true,heroT0=null;setTimeout(()=>{fp=false},2600);
+let fp=true,heroT0=null;setTimeout(()=>{fp=false},1600);
 const heroV=(S,ve)=>{const hs=[],T=t('h1');
  if(heroT0===null)heroT0=performance.now();const hel=((performance.now()-heroT0)/1000).toFixed(2);return `<section class="pb-hero${fp?' an':''}" id="top" style="--el:${hel}s"><div class="pb-wrap pb-hg${hs.length?'':' solo'}"><div><h1>${T.map((t,i)=>`<span class="c${i+1}" style="display:block;--i:${i}">${t}</span>`).join('')}</h1><p>${esc(L==='en'&&S.homeText?S.homeText:t('hero_p'))}</p><div class="pb-cta"><a class="pb-btn" href="#" onclick="goSec('events');return false">${t('see_ev')}</a><a class="pb-btn ol" href="#" onclick="goSec('contact');return false">${t('contact_us')}</a></div></div>${hs.length?`<div class="pb-hc"><div class="pb-hcs" id="hc">${hs.map(e=>{const d=e.day?new Date(e.day+'T12:00'):null;return `<a class="pb-hs" href="#event=${e.id}">${imgBox(e.id)}<div class="ov"><span>${d?d.toLocaleDateString(LC(),{weekday:'short',month:'short',day:'numeric'}):t('soon')}</span><b>${esc(e.title)}</b></div></a>`}).join('')}</div>${hs.length>1?`<div class="pb-hdots" id="hcd">${hs.map(()=>'<i></i>').join('')}</div><div class="pb-hsw">${t('swipe')}</div>`:''}</div>`:''}</div></section>`};
 let hcT;
