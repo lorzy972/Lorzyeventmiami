@@ -399,6 +399,15 @@ body.pub #pb-buy{padding-bottom:90px}
 </style>
 <style>.pb-sx{margin-bottom:14px}.pb-sx .pb-inf{border-top:0}.pb-sx .pb-h3{margin:0 0 14px;color:var(--mu)}.pb-sx .pb-inf>div:last-child{border-bottom:0}.pb-sx .pb-lu div:last-child{border-bottom:0;padding-bottom:0}
 .pb-sx .pb-chips span,.pb-sx .pb-chips span:nth-child(even){border:1px solid #ffffff26;background:#ffffff0a;color:#eee;font-weight:500}
+</style><style>/* sobre : moins de rose sur la liste d'événements */
+.pb-dc.on{background:#f2f2f4;border-color:#f2f2f4;color:#09090a}.pb-dc.on small{color:#09090a99}.pb-dc.on i{background:#09090a;color:#fff}
+.pb-dc{border-color:#ffffff22;background:#ffffff08}
+.pb-card .pb-bd,.pb-card.cy .pb-bd{background:#0a0a0cb8;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #ffffff22}
+.pb-bd2 .m2 .dt,.cy .pb-bd2 .m2 .dt{color:#fff}
+.pb-bd2 .go,.cy .pb-bd2 .go{color:#cfcfd6;white-space:nowrap}
+.pb-card:hover .pb-bd2 .go{color:var(--pk)}.pb-card.cy:hover .pb-bd2 .go{color:var(--cy)}
+.pb-card:hover,.pb-card.cy:hover{border-color:#ffffff40}
+.pb-bd2 .fr{white-space:nowrap}
 </style></head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -548,7 +557,7 @@ function evInner(){const ve=visEvs(),pk=packCards(ve),days=[...new Set(ve.filter
 function setD(d){dsel=d;const x=$('#pb-evsec');if(x){x.innerHTML=evInner();revealScan()}}
 function setT(x2){tsel=x2;dsel='';const x=$('#pb-evsec');if(x){x.innerHTML=evInner();revealScan()}}
 function homeV(){const S=site(),ve=visEvs(),pe=pastEvs().slice(0,14),pk=packCards(ve);
- return hdr()+heroV(S,ve)+mqV()+`<section class="pb-sec" id="events"><div class="pb-wrap"><div class="pb-eh"><div><h2 class="pb-bandt">${t('up_t')}</h2><p class="pb-subt" style="margin-bottom:0">${t('up_s')}</p></div></div><div id="pb-evsec">${evInner()}</div></div></section>`+stepsV()+ribbonV(pe)+contactSec()+footV()}
+ return hdr()+heroV(S,ve)+mqV()+`<section class="pb-sec" id="events"><div class="pb-wrap"><div class="pb-eh"><div><h2 class="pb-cth">${t('up_t')}</h2><p class="pb-subt" style="margin-bottom:0">${t('up_s')}</p></div></div><div id="pb-evsec">${evInner()}</div></div></section>`+stepsV()+ribbonV(pe)+contactSec()+footV()}
 /* event page */
 const infoRows=r=>{r=r.filter(x=>x[1]);return r.length?`<div class="pb-inf">${r.map(([k,v])=>`<div><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>`:''};
 function eventV(){const e=cfg,past=isPast(e),house=e.type==='house',d=e.day?new Date(e.day+'T12:00'):null,
