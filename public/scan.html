@@ -50,7 +50,8 @@ $('#app').innerHTML=`<div class="top"><img src="data:image/webp;base64,UklGRtYqA
 function find(c){const s=c.replace(/^LORZY-/i,'').trim();if(!s)return[];const u=s.toUpperCase();
  let p=bk.find(b=>b.id===s)||bk.find(b=>u.length>=6&&b.id.slice(0,u.length).toUpperCase()===u);if(p){if(p.grpId&&p.id!==p.grpId)p=bk.find(b=>b.id===p.grpId)||p;return[p]}
  const n=s.toLowerCase();return mine().filter(b=>(!b.grpId||b.id===b.grpId)&&(b.first+' '+b.last).toLowerCase().includes(n)).slice(0,6)}
-function manual(){const q=$('#mc').value;const r=find(q);if(!r.length){openOv();show(null);return}openOv();r.length===1?show(r[0]):pickList(r)}
+async function lookup(q){try{await loadBk()}catch(e){}return find(q)}
+async function manual(){const q=$('#mc').value;const r=await lookup(q);if(!r.length){openOv();show(null);return}openOv();r.length===1?show(r[0]):pickList(r)}
 function openOv(){$('#ov').style.display='flex';$('#v').style.display='none'}
 function pickList(r){$('#res').innerHTML=r.map(p=>`<div class="p"><span>${esc(p.first)} ${esc(p.last)}<br><span class="mu">#${p.id.slice(0,6).toUpperCase()} · ${p.paid?'paid':'NOT paid'}${p.in?' · already in':''}</span></span><button class="b2" onclick="show(find('${p.id}')[0])">Open</button></div>`).join('')}
 const card=(col,t,n,i,btns)=>`<div style="border:1.5px solid ${col};background:${col}14;border-radius:10px;padding:16px;text-align:center"><div style="color:${col};font-weight:800;letter-spacing:2px">${t}</div><div style="font-size:26px;font-weight:700;margin:4px 0">${n}</div><div class="mu">${i}</div></div><div class="row" style="margin-top:10px">${btns||''}<button class="b2" onclick="nextScan()">Next</button></div>`;
@@ -92,8 +93,8 @@ async function undo(id){const p=bk.find(b=>b.id===id);if(!p)return;const{id:_,..
 async function openScan(){openOv();$('#res').innerHTML='<p class="mu" style="text-align:center;margin:0">Point the camera at the QR code</p>';
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#v');v.style.display='block';v.srcObject=stream;await v.play();loop()}catch(e){$('#res').innerHTML='<p style="text-align:center;margin:0">Camera blocked. Allow the camera for this site in Safari settings, or type the code.</p>'}}
 function loop(){const v=$('#v');if(!stream)return;if(v.readyState>=2&&v.videoWidth&&!busy){const c=document.createElement('canvas'),k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,c.width,c.height);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
- if(r&&r.data&&(r.data!==last||Date.now()-lastT>3000)){last=r.data;lastT=Date.now();busy=true;const f=find(r.data),p=f[0];if(p&&!p.grpId&&p.paid&&!p.in&&!p.wait&&(p.ev||'main')===cur)autoIn(p);else show(p||null)}}raf=requestAnimationFrame(loop)}
+ if(r&&r.data&&(r.data!==last||Date.now()-lastT>3000)){last=r.data;lastT=Date.now();busy=true;lookup(r.data).then(f=>{const p=f[0];if(p&&!p.grpId&&p.paid&&!p.in&&!p.wait&&(p.ev||'main')===cur)autoIn(p);else show(p||null)})}}raf=requestAnimationFrame(loop)}
 function nextScan(){busy=false;last='';if(stream)$('#res').innerHTML='<p class="mu" style="text-align:center;margin:0">Point the camera at the QR code</p>';else closeScan()}
 function closeScan(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;busy=false;last='';$('#ov').style.display='none';home()}
-init();
+init();setInterval(()=>{if(!document.hidden&&view==='home')loadBk()},15000);
 </script></body></html>
