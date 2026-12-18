@@ -50,6 +50,7 @@ $('#app').innerHTML=`<div class="top"><img src="data:image/webp;base64,UklGRtYqA
 function find(c){const s=c.replace(/^LORZY-/i,'').trim();if(!s)return[];const u=s.toUpperCase();
  let p=bk.find(b=>b.id===s)||bk.find(b=>u.length>=6&&b.id.slice(0,u.length).toUpperCase()===u);if(p){if(p.grpId&&p.id!==p.grpId)p=bk.find(b=>b.id===p.grpId)||p;return[p]}
  const n=s.toLowerCase();return mine().filter(b=>(!b.grpId||b.id===b.grpId)&&(b.first+' '+b.last).toLowerCase().includes(n)).slice(0,6)}
+function switchEv(ev,id){cur=ev;try{localStorage.setItem('scEv',cur)}catch(e){}show(find(id)[0])}
 async function lookup(q){try{await loadBk()}catch(e){}return find(q)}
 async function manual(){const q=$('#mc').value;const r=await lookup(q);if(!r.length){openOv();show(null);return}openOv();r.length===1?show(r[0]):pickList(r)}
 function openOv(){$('#ov').style.display='flex';$('#v').style.display='none'}
@@ -59,7 +60,7 @@ function show(p){if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}const 
  if(!p){r.innerHTML=card('#b3362a','NOT FOUND','Unknown ticket','');return}
  if(p.grpId){gsel=null;showGroup(p);return}
  const e=evs.find(x=>x.id===(p.ev||'main'))||{},info=`${esc(evName(p.ev||'main'))}<br>${p.sex==='F'?'Girl':'Guy'}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`,nm=esc(p.first+' '+p.last);
- if((p.ev||'main')!==cur)r.innerHTML=card('#a5651b','WRONG EVENT',nm,info);
+ if((p.ev||'main')!==cur)r.innerHTML=card('#a5651b','WRONG EVENT',nm,info+'<br>Scanner is set to: '+esc(evName(cur)),`<button class="btn" onclick="switchEv('${p.ev||'main'}','${p.id}')">Switch to this event</button>`);
  else if(p.wait)r.innerHTML=card('#b3362a','WAITLIST ONLY',nm,info);
  else if(p.in)r.innerHTML=card('#a5651b','ALREADY IN',nm,info+'<br>Entered at '+new Date(p.in).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
  else if(p.paid)r.innerHTML=card('#1f7a4d','VALID',nm,info,`<button class="btn" onclick="checkIn('${p.id}',0)">Check in</button>`);
@@ -74,7 +75,7 @@ async function checkIn(id,cash,info){const{data}=await SB.from('bookings').selec
 const gm=id=>bk.filter(b=>b.grpId===id&&b.paid);
 function showGroup(h){const r=$('#res'),M=gm(h.grpId),F=M.filter(b=>b.sex==='F'),G=M.filter(b=>b.sex!=='F'),inF=F.filter(b=>b.in).length,inG=G.filter(b=>b.in).length,rF=F.length-inF,rG=G.length-inG,nm=h.first==='Groupe'?'Group · '+esc(h.last||''):esc(h.first)+' '+esc(h.last)+' · Group',
  w=(a,b)=>a+' girl'+(a===1?'':'s')+' · '+b+' guy'+(b===1?'':'s');
- if((h.ev||'main')!==cur){r.innerHTML=card('#a5651b','WRONG EVENT',nm,esc(evName(h.ev||'main')));return}
+ if((h.ev||'main')!==cur){r.innerHTML=card('#a5651b','WRONG EVENT',nm,esc(evName(h.ev||'main'))+'<br>Scanner is set to: '+esc(evName(cur)),`<button class="btn" onclick="switchEv('${h.ev||'main'}','${h.id}')">Switch to this event</button>`);return}
  if(!M.length){r.innerHTML=card('#b3362a','NOT PAID',nm,'');return}
  if(!rF&&!rG){r.innerHTML=card('#a5651b','ALL ALREADY IN',nm,'Total '+w(F.length,G.length));return}
  if(!gsel||gsel.id!==h.grpId)gsel={id:h.grpId,f:rF,g:rG};gsel.f=Math.min(gsel.f,rF);gsel.g=Math.min(gsel.g,rG);
