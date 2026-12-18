@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr" data-th="flat"><head><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon-admin.png"><link rel="manifest" href="/manifest-admin.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lorzy Admin"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>try{if(top!==self)top.location=self.location}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fr" data-th="flat"><head><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon-admin.png"><link rel="manifest" href="/manifest-admin.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lorzy Admin"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>try{if(top!==self)top.location=self.location}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex"><title>Lorzy · Console</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<style>html,body,button,a,input,select,label,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+<style>html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}button,a,input,select,label,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :root,[data-th=green]{--bg:#e4eee7;--bg2:#f3f8f4;--side:#0f1f1a;--sidetx:#e9f2ec;--sidemu:#8fa89b;--sideon:#1f3a30;--card:#fff;--tx:#1d3b32;--mu:#6b7d74;--line:#e1eae4;--pri:#1f4a3d;--pritx:#fff;--acc:#f6c84c;--acc2:#f9d977;--acctx:#1d3b32;--ok:#3a7d55;--warn:#a8602a;--blue:#2f4aa0;--bad:#b3402f;--chip:#f1f6f2;--sh:0 4px 20px rgba(31,74,61,.08)}
 [data-th=lorzy]{--bg:#07070d;--bg2:#0b0b14;--side:#0b0b14;--sidetx:#f4f4fa;--sidemu:#9a9ab4;--sideon:#1c1c2c;--card:#12121c;--tx:#f4f4fa;--mu:#9a9ab4;--line:#25253a;--pri:#16f3fe;--pritx:#07070d;--acc:#16f3fe;--acc2:#ffa9c2;--acctx:#07070d;--ok:#6dff9c;--warn:#ffa9c2;--blue:#16f3fe;--bad:#ff5c7a;--chip:#0b0b14;--sh:none}
 *{box-sizing:border-box}html,body{margin:0}
@@ -575,4 +575,4 @@ async function memberDel(i){const m=team[i];if(!confirm('Retirer '+m.id+' ? Il n
 
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&TITLE[h]&&h!==cur){cur=h;draw()}});
 init();
-</script><script src="/pwa.js" data-name="Lorzy Admin" data-icon="/icon-admin-192.png" defer></script></body></html>
+</script><script src="/pwa.js" data-name="Lorzy Admin" data-icon="/icon-admin-192.png" defer></script><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()})})</script></body></html>
