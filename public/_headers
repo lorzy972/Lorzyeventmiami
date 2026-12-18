@@ -8,3 +8,9 @@
   Cache-Control: no-store
 /index.html
   Cache-Control: no-cache
+/promoters.html
+  Cache-Control: no-cache
+/scan.html
+  Cache-Control: no-cache
+/join.html
+  Cache-Control: no-cache
