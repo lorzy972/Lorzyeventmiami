@@ -144,8 +144,8 @@ a.pb-cb:hover .go{color:var(--pk)}
 /* event page */
 .pb-back{display:inline-block;margin:26px 0 8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mu)}
 .pb-back:hover{color:var(--cy)}
-.pb-ev{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);grid-template-areas:"ttl buy" "media buy" "det buy";column-gap:40px;align-items:start;padding-bottom:20px}
-.pb-ttl{grid-area:ttl}.pb-media{grid-area:media}.pb-det{grid-area:det}.pb-buy{grid-area:buy;position:sticky;top:88px;margin-top:6px}
+.pb-ev{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);grid-template-areas:"ttl ." "media buy" "det buy";column-gap:40px;align-items:start;padding-bottom:20px}
+.pb-ttl{grid-area:ttl}.pb-media{grid-area:media}.pb-det{grid-area:det}.pb-buy{grid-area:buy;position:sticky;top:88px;margin-top:0}
 @media(max-width:900px){.pb-ev{grid-template-columns:minmax(0,1fr);grid-template-areas:"ttl" "media" "buy" "det"}.pb-buy{position:static}}
 .pb-dk{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pk);margin:0 0 8px}
 .pb-ttl h1{margin:0 0 18px;font-size:clamp(32px,5.5vw,56px);line-height:1.05;font-weight:700;letter-spacing:-.03em}
