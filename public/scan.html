@@ -102,4 +102,4 @@ function loop(){const v=$('#v');if(!stream)return;if(v.readyState>=2&&v.videoWid
 function nextScan(){busy=false;last='';if(stream)$('#res').innerHTML='<p class="mu" style="text-align:center;margin:0">Point the camera at the QR code</p>';else closeScan()}
 function closeScan(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;busy=false;last='';$('#ov').style.display='none';home()}
 init();setInterval(()=>{if(!document.hidden&&view==='home')loadBk()},15000);
-</script><script src="/pwa.js" data-name="Lorzy Scan" defer></script></body></html>
+</script><script src="/pwa.js" data-name="Lorzy Scan" data-icon="/icon-scan-192.png" defer></script></body></html>

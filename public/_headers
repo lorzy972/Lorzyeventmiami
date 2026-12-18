@@ -22,3 +22,5 @@
   Cache-Control: no-cache
 /manifest-scan.json
   Cache-Control: no-cache
+/manifest-admin.json
+  Cache-Control: no-cache
