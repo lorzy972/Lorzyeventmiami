@@ -137,28 +137,32 @@ function drawGen(){let o=document.getElementById('gv');if(!o){o=document.createE
 const lim=src=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function fit(x,t0,w,font,sz){x.font=font.replace('#',sz);while(x.measureText(t0).width>w&&sz>18){sz-=2;x.font=font.replace('#',sz)}return sz}
-async function tkCanvas(g){const e=allEvs.find(x=>x.id===g.ev)||{title:g.ev},W=900,H=1700,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Poppins,Helvetica,Arial,sans-serif';
- x.fillStyle='#0b0b0d';x.fillRect(0,0,W,H);
- const im=covers[g.ev]?await lim(covers[g.ev]):null,ph=600;
- x.save();x.beginPath();x.rect(0,0,W,ph);x.clip();if(im){const r=Math.max(W/im.width,ph/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W-w)/2,(ph-h)/2,w,h)}else{const gr=x.createLinearGradient(0,0,W,ph);gr.addColorStop(0,'#16f3fe');gr.addColorStop(1,'#ffa9c2');x.fillStyle=gr;x.fillRect(0,0,W,ph)}x.restore();
- const gd=x.createLinearGradient(0,ph-300,0,ph);gd.addColorStop(0,'rgba(11,11,13,0)');gd.addColorStop(1,'#0b0b0d');x.fillStyle=gd;x.fillRect(0,ph-300,W,300);
- const lg=await lim('/favicon.png');if(lg){x.save();rr(x,36,36,96,96,24);x.clip();x.drawImage(lg,36,36,96,96);x.restore()}
- x.fillStyle='#fff';x.textAlign='left';x.font=`700 26px ${F}`;x.shadowColor='#000a';x.shadowBlur=8;x.fillText('LORZY EVENT',148,92);x.shadowBlur=0;
- x.textAlign='center';let sz=fit(x,e.title||'',W-100,`800 #px ${F}`,60);x.font=`800 ${sz}px ${F}`;x.fillStyle='#fff';x.fillText(e.title||'',W/2,ph-70);
- x.font=`500 28px ${F}`;x.fillStyle='#c9c9d2';x.fillText([fd(e),e.place].filter(Boolean).join(' · '),W/2,ph-22);
- // bloc groupe + montant
- x.fillStyle='#16f3fe';x.font=`700 24px ${F}`;x.fillText(t('oneqr').toUpperCase(),W/2,ph+60);
- sz=fit(x,who(g.nF,g.nG),W-100,`800 #px ${F}`,64);x.font=`800 ${sz}px ${F}`;x.fillStyle='#fff';x.fillText(who(g.nF,g.nG),W/2,ph+140);
- x.font=`600 24px ${F}`;x.fillStyle='#8d8d98';x.fillText(t('amt').toUpperCase(),W/2,ph+200);x.font=`800 56px ${F}`;x.fillStyle='#ffa9c2';x.fillText($$(g.val),W/2,ph+262);
+function wrapT(x,t0,w,max){const ws=String(t0||'').split(' '),ln=[];let c='';for(const k of ws){const n=c?c+' '+k:k;if(x.measureText(n).width>w&&c){ln.push(c);c=k}else c=n}if(c)ln.push(c);return ln.slice(0,max)}
+async function tkCanvas(g){const e=allEvs.find(x=>x.id===g.ev)||{title:g.ev},W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Poppins,Helvetica,Arial,sans-serif',INK='#09090a',MU='#9a9aa5';
+ x.fillStyle=INK;x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
+ // logo
+ const lg=await lim('/logo.png');if(lg){const h=170,w=lg.width*h/lg.height;x.drawImage(lg,(W-w)/2,70,w,h)}else{x.fillStyle='#fff';x.textAlign='center';x.font=`800 70px ${F}`;x.fillText('LORZY EVENT',W/2,170)}
+ x.strokeStyle='#2a2a30';x.lineWidth=2;x.beginPath();x.moveTo(90,300);x.lineTo(W-90,300);x.stroke();
+ // photo de l'événement (4:5, sans effet)
+ const im=covers[g.ev]?await lim(covers[g.ev]):null,px=90,py=350,pw=480,ph=600;
+ x.save();rr(x,px,py,pw,ph,14);x.clip();if(im){const r=Math.max(pw/im.width,ph/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,px+(pw-w)/2,py+(ph-h)/2,w,h)}else{x.fillStyle='#1a1a1f';x.fillRect(px,py,pw,ph)}x.restore();
+ // infos
+ const cx=640,cw=W-90-cx;x.textAlign='left';x.fillStyle='#fff';x.font=`800 58px ${F}`;let y=py+58;
+ for(const l of wrapT(x,(e.title||'').toUpperCase(),cw,3)){x.fillText(l,cx,y);y+=68}
+ x.font=`500 30px ${F}`;x.fillStyle=MU;y+=6;x.fillText(fd(e),cx,y);y+=44;if(e.place){x.fillText(e.place,cx,y);y+=44}
+ y=Math.max(y+30,py+300);x.strokeStyle='#2a2a30';x.beginPath();x.moveTo(cx,y);x.lineTo(W-90,y);x.stroke();
+ y+=62;x.fillStyle=MU;x.font=`600 24px ${F}`;x.fillText(t('oneqr').toUpperCase(),cx,y);
+ x.fillStyle='#fff';y+=70;const sz=fit(x,who(g.nF,g.nG),cw,`800 #px ${F}`,50);x.font=`800 ${sz}px ${F}`;x.fillText(who(g.nF,g.nG),cx,y);
+ const ay=py+ph;x.fillStyle=MU;x.font=`600 24px ${F}`;x.fillText(t('amt').toUpperCase(),cx,ay-96);x.fillStyle='#fff';x.font=`800 80px ${F}`;x.fillText($$(g.val),cx,ay-14);
  // perforation
- const py=ph+310;x.fillStyle='#0b0b0d';x.setLineDash([14,12]);x.strokeStyle='#3a3a42';x.lineWidth=3;x.beginPath();x.moveTo(60,py);x.lineTo(W-60,py);x.stroke();x.setLineDash([]);
+ const dy=1030;x.setLineDash([16,12]);x.strokeStyle='#3a3a42';x.lineWidth=3;x.beginPath();x.moveTo(90,dy);x.lineTo(W-90,dy);x.stroke();x.setLineDash([]);
  // QR
- const qs=560,qx=(W-qs)/2,qy=py+50;x.fillStyle='#fff';rr(x,qx-26,qy-26,qs+52,qs+52,36);x.fill();
+ const qs=480,qx=(W-qs)/2,qy=dy+60;x.fillStyle='#fff';rr(x,qx-28,qy-28,qs+56,qs+56,24);x.fill();
  if(typeof qrcode!=='undefined'){const q=qrcode(0,'M');q.addData('LORZY-'+g.id);q.make();const n=q.getModuleCount(),m=qs/n;x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(qx+k*m),Math.floor(qy+r*m),Math.ceil(m),Math.ceil(m))}
- x.fillStyle='#fff';x.font=`700 34px ${F}`;x.fillText('#'+String(g.id).slice(0,6).toUpperCase(),W/2,qy+qs+88);
- x.font=`500 24px ${F}`;x.fillStyle='#8d8d98';x.fillText('lorzyeventmiami.com',W/2,H-34);
+ x.textAlign='center';x.fillStyle='#fff';x.font=`700 36px ${F}`;x.fillText('#'+String(g.id).slice(0,6).toUpperCase(),W/2,qy+qs+84);
+ x.font=`500 26px ${F}`;x.fillStyle=MU;x.fillText('lorzyeventmiami.com',W/2,H-40);
  return c}
-function pdfFrom(jpg,w,h){const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};const PW=420,PH=Math.round(420*h/w);
+function pdfFrom(jpg,w,h){const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};const PW=595,PH=Math.round(595*h/w);
  add('%PDF-1.4\n');off[1]=len;add('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');off[2]=len;add('2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n');
  off[3]=len;add(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
  off[4]=len;add(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`);add(jpg);add('\nendstream endobj\n');
@@ -189,7 +193,7 @@ async function showTk(g){TKG=g;TKC=null;const e=allEvs.find(x=>x.id===g.ev)||{ti
  <label class="l" style="margin-top:12px">${t('eml')}</label><input class="f" id="tk_em" type="email" inputmode="email" autocomplete="off" placeholder="client@mail.com"><button class="btn o" onclick="tkMail(this)">${t('sendm')}</button><div class="msg" id="tk_ms"></div>
  <p class="mu" style="margin:10px 0 0">${t('shot')}</p></div>
  <button class="btn" onclick="document.getElementById('tkv').remove()">${t('done')}</button></div>`;document.body.appendChild(o);
- try{TKC=await tkCanvas(g);const im=document.createElement('img');im.src=TKC.toDataURL('image/jpeg',.92);im.alt='Ticket';im.style.cssText='width:min(380px,100%);border-radius:18px;box-shadow:0 8px 30px #0003';const b=document.getElementById('tk_img');if(b){b.innerHTML='';b.appendChild(im)}}catch(x){const b=document.getElementById('tk_img');if(b)b.innerHTML=''}}
+ try{TKC=await tkCanvas(g);const im=document.createElement('img');im.src=TKC.toDataURL('image/jpeg',.92);im.alt='Ticket';im.style.cssText='width:min(380px,100%);border-radius:4px;box-shadow:0 8px 30px #0004';const b=document.getElementById('tk_img');if(b){b.innerHTML='';b.appendChild(im)}}catch(x){const b=document.getElementById('tk_img');if(b)b.innerHTML=''}}
 function cp(b,u){navigator.clipboard.writeText(u).then(()=>{const x=b.textContent;b.textContent=t('copied');setTimeout(()=>b.textContent=x,1500)})}
 function vSa(){const by=salesBy(),gby={};(D.gen||[]).forEach(g=>{(gby[g.ev]=gby[g.ev]||[]).push(g)});const ids=[...new Set([...Object.keys(by),...Object.keys(gby)])],rows=ids.map(id=>({id,e:evs.find(x=>x.id===id)||{id,title:id},l:by[id]||[],g:gby[id]||[]}))
   .filter(r=>(sub==='up')!==isPast(r.e)).sort((a,b)=>(a.e.day||'').localeCompare(b.e.day||''));if(sub!=='up')rows.reverse();
