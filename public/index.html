@@ -144,7 +144,7 @@ a.pb-cb:hover .go{color:var(--pk)}
 /* event page */
 .pb-back{display:inline-block;margin:26px 0 8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mu)}
 .pb-back:hover{color:var(--cy)}
-.pb-ev{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);grid-template-areas:"ttl ." "media buy" "det buy";column-gap:40px;align-items:start;padding-bottom:20px}
+.pb-ev{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(330px,1fr);grid-template-areas:"ttl ." "media buy" "det buy";column-gap:40px;align-items:start;padding-bottom:20px}
 .pb-ttl{grid-area:ttl}.pb-media{grid-area:media}.pb-det{grid-area:det}.pb-buy{grid-area:buy;position:sticky;top:88px;margin-top:0}
 @media(max-width:900px){.pb-ev{grid-template-columns:minmax(0,1fr);grid-template-areas:"ttl" "media" "buy" "det"}.pb-buy{position:static}}
 .pb-dk{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pk);margin:0 0 8px}
@@ -470,6 +470,17 @@ body.pub #pb-buy{padding-bottom:90px}
 .pb-hero.an h1 span{animation-duration:.55s;animation-delay:calc(var(--i)*.07s - var(--el,0s))}
 .pb-hero.an p{animation-duration:.5s;animation-delay:calc(.25s - var(--el,0s))}
 .pb-hero.an .pb-cta{animation-duration:.5s;animation-delay:calc(.35s - var(--el,0s))}
+
+/* v5: photos de l'offre au format flyer 4:5, espaces réduits */
+.pb-car .sl,.pb-noimg{aspect-ratio:4/5}.pb-car .sl{height:auto;padding-bottom:0}
+.pb-media{margin-bottom:14px}
+body.pub #pb-buy{padding-bottom:0}
+.pb-ev{padding-bottom:0}
+.pb-sx{margin-bottom:12px}
+.pb-bx{padding:20px}
+.pb-ttl h1{margin-bottom:14px}
+.pb-tilt{margin-top:16px;padding-top:56px}
+@media(max-width:900px){.pb-buy{margin-bottom:12px}.pb-bx h2,.pb-sx .pb-h3{margin-bottom:12px}}
 </style></head><body><div class="w" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -636,7 +647,7 @@ function eventV(){const e=cfg,past=isPast(e),house=e.type==='house',d=e.day?new 
  rows=[[t('d_date'),dLong(e)],[t('d_time'),e.time||''],[t('d_venue'),[...new Set([e.place,e.city].filter(Boolean))].join(', ')],[t('d_addr'),house?t('after'):(e.addr||'')],...extra.filter(x=>x[0]),],
  notes=extra.filter(x=>!x[0]).map(x=>x[1]).join('\n'),lu=(e.lineup||[]).filter(l=>l&&l.name),st=(e.styles||[]);
  const media=pics.length?`<div class="pb-cw"><div class="pb-car" id="car">${pics.map(s=>`<div class="sl"><img src="${s}" alt=""></div>`).join('')}</div>${pics.length>1?`<button class="pb-cb2 l" onclick="carGo(-1)">‹</button><button class="pb-cb2 r" onclick="carGo(1)">›</button><div class="pb-dots" id="cd">${pics.map(()=>'<i></i>').join('')}</div>`:''}</div>`:'<div class="pb-noimg"></div>';
- return hdr()+`<div class="pb-wrap"><a class="pb-back" href="#" onclick="goSec('events');return false">${t('back')}</a><div class="pb-ev"><div class="pb-ttl"><p class="pb-dk">${esc(packSel?t('packlbl'):(d?d.toLocaleDateString(LC(),{weekday:'long',month:'long',day:'numeric'}):'')+(e.time?' · '+e.time:''))}</p><h1>${esc(packSel?e.title+' + '+(hv()||{}).title:e.title)}</h1></div><div class="pb-media">${media}</div><div class="pb-buy"><div id="pb-buy">${past?pastBox():buyV()}</div></div><div class="pb-det">${(e.desc||notes)?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('about')}</h3>${e.desc?`<p class="pb-p">${esc(e.desc)}</p>`:''}${notes?`<p class="pb-p" style="margin-top:12px">${esc(notes)}</p>`:''}</div>`:''}${rows.some(x=>x[1])?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('det')}</h3>${infoRows(rows)}</div>`:''}${lu.length?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('lu')}</h3><div class="pb-lu">${lu.map(l=>`<div>${esc(l.name)}<span>${esc([l.from,l.to].filter(Boolean).join(' – '))}</span></div>`).join('')}</div></div>`:''}${st.length?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('mus')}</h3><div class="pb-chips">${st.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`:''}${(e.faq||'').trim()?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('gk')}</h3><p class="pb-p">${esc(e.faq)}</p></div>`:''}${(e.terms||'').trim()?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('terms')}</h3><p class="pb-p" style="color:var(--mu);font-size:13px">${esc(e.terms)}</p></div>`:''}</div></div></div><div style="height:56px"></div>`+contactSec(1)+footV()}
+ return hdr()+`<div class="pb-wrap"><a class="pb-back" href="#" onclick="goSec('events');return false">${t('back')}</a><div class="pb-ev"><div class="pb-ttl"><p class="pb-dk">${esc(packSel?t('packlbl'):(d?d.toLocaleDateString(LC(),{weekday:'long',month:'long',day:'numeric'}):'')+(e.time?' · '+e.time:''))}</p><h1>${esc(packSel?e.title+' + '+(hv()||{}).title:e.title)}</h1></div><div class="pb-media">${media}</div><div class="pb-buy"><div id="pb-buy">${past?pastBox():buyV()}</div></div><div class="pb-det">${(e.desc||notes)?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('about')}</h3>${e.desc?`<p class="pb-p">${esc(e.desc)}</p>`:''}${notes?`<p class="pb-p" style="margin-top:12px">${esc(notes)}</p>`:''}</div>`:''}${rows.some(x=>x[1])?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('det')}</h3>${infoRows(rows)}</div>`:''}${lu.length?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('lu')}</h3><div class="pb-lu">${lu.map(l=>`<div>${esc(l.name)}<span>${esc([l.from,l.to].filter(Boolean).join(' – '))}</span></div>`).join('')}</div></div>`:''}${st.length?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('mus')}</h3><div class="pb-chips">${st.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`:''}${(e.faq||'').trim()?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('gk')}</h3><p class="pb-p">${esc(e.faq)}</p></div>`:''}${(e.terms||'').trim()?`<div class="pb-bx pb-sx"><h3 class="pb-h3">${t('terms')}</h3><p class="pb-p" style="color:var(--mu);font-size:13px">${esc(e.terms)}</p></div>`:''}</div></div></div><div style="height:12px"></div>`+contactSec(1)+footV()}
 const pastBox=()=>`<div class="pb-bx"><h2>${t('over_h')}</h2><p class="pb-p" style="margin-bottom:16px">${t('over_p')}</p><button class="pb-btn full" onclick="goSec('events')">${t('see_up')}</button></div>`;
 const packBanner=()=>{const h=hv();return h?`<div class="pb-pk">${esc(t('pk_b')(cfg.title,h.title,p0(hoff())))}</div>`:''};
 function avail(x){let a=left(x);if(packSel){const h=hv(),c=+(h||{})['cap'+x];if(c)a=Math.min(a,Math.max(0,c-(pubH[x]||0)))}return Math.max(0,Math.min(10,a))}
