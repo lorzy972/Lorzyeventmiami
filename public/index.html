@@ -721,9 +721,51 @@ async function wlSend(ev){ev.preventDefault();keep();const f=(draft.f||'').trim(
 const doneV=()=>`<div class="pb-bx pb-ok"><h2>${t('wl_dh')}</h2><div class="big">${esc((last||{}).first||'')}</div><p class="pb-p" style="margin:12px 0 18px">${t('wl_dp')}</p><button class="pb-btn" onclick="done=false;wl='';rb()">${t('back_t')}</button></div>`;
 function clientView(){return picked?eventV():homeV()}
 /* ticket page */
-function ticketBox(T){const tt=t;const ev=evs.find(x=>x.id===(T.ev||'main'))||cfg,bt=((ev.boats||[]).find(b=>b.id===T.boat)||{}).name||'';let q='';if(T.paid){const o=qrcode(0,'M');o.addData('LORZY-'+T.id);o.make();q=o.createImgTag(8,8)}
+function ticketBox(T){if(T.paid)return tkVisual(T);const tt=t;const ev=evs.find(x=>x.id===(T.ev||'main'))||cfg,bt=((ev.boats||[]).find(b=>b.id===T.boat)||{}).name||'';let q='';if(T.paid){const o=qrcode(0,'M');o.addData('LORZY-'+T.id);o.make();q=o.createImgTag(8,8)}
  const GW={en:['Group ticket','girl','girls','guy','guys','Entered'],fr:['Ticket groupe','fille','filles','mec','mecs','Entrés'],it:['Biglietto di gruppo','ragazza','ragazze','ragazzo','ragazzi','Entrati'],es:['Ticket de grupo','chica','chicas','chico','chicos','Entrados'],de:['Gruppenticket','Mädel','Mädels','Junge','Jungs','Eingelassen']}[L]||null,gw=T.grp?(GW||['Group ticket','girl','girls','guy','guys','Entered']):null,gp=(n,s,p)=>n+' '+(n===1?s:p),gl=T.grp?[T.grp.nF?gp(T.grp.nF,gw[1],gw[2]):'',T.grp.nG?gp(T.grp.nG,gw[3],gw[4]):''].filter(Boolean).join(' · '):'';
- return `<div class="pb-bx pb-ok" style="padding:26px 18px"><h2 style="color:var(--pk)">${esc(ev.title)}</h2><div class="big" style="font-size:22px">${T.grp&&T.first==='Groupe'?esc(gw[0]):esc(T.first)+' '+esc(T.last)}</div><p class="pb-nt" style="margin:6px 0 0">${esc(ev.day?new Date(ev.day+'T12:00').toLocaleDateString(LC(),{weekday:'long',month:'long',day:'numeric'}):ev.title)} · ${T.grp?gl:(T.sex==='F'?tt('girl'):tt('guy'))}${T.grp&&(T.grp.inF||T.grp.inG)?' · '+esc(gw[5])+' '+((T.grp.inF||0)+(T.grp.inG||0))+'/'+(T.grp.nF+T.grp.nG):''}${bt?' · '+esc(bt):''}</p>${T.paid?`<div class="pb-qr">${q}</div><p style="margin:0;font-weight:700;letter-spacing:.1em">${tt('code')} ${esc(T.id.slice(0,6).toUpperCase())}</p><p class="pb-nt">${tt('show_qr')}</p>`:`<p class="pb-nt" style="margin-top:14px;color:#ffd166">${location.hash==='#paid'?tt('confirm'):tt('notconf')}</p>`}</div>`}
+ return `<div class="pb-bx pb-ok" style="padding:26px 18px"><h2 style="color:var(--pk)">${esc(ev.title)}</h2><div class="big" style="font-size:22px">${T.grp&&T.first==='Groupe'?esc(gw[0]):esc(T.first)+' '+esc(T.last)}</div><p class="pb-nt" style="margin:6px 0 0">${esc(ev.day?new Date(ev.day+'T12:00').toLocaleDateString(LC(),{weekday:'long',month:'long',day:'numeric'}):ev.title)} · ${T.grp?gl:(T.sex==='F'?tt('girl'):tt('guy'))}${T.grp&&(T.grp.inF||T.grp.inG)?' · '+esc(gw[5])+' '+((T.grp.inF||0)+(T.grp.inG||0))+'/'+(T.grp.nF+T.grp.nG):''}${bt?' · '+esc(bt):''}</p>${T.paid?``:`<p class="pb-nt" style="margin-top:14px;color:#ffd166">${location.hash==='#paid'?tt('confirm'):tt('notconf')}</p>`}</div>`}
+
+/* ---- ticket visuel A4 (même design que celui envoyé aux promoteurs) ---- */
+const TKS={en:{amt:'Amount',one:'1 QR code for the whole group',pdf:'Download PDF',g:['girl','girls','guy','guys']},fr:{amt:'Montant',one:'1 QR code pour tout le groupe',pdf:'Télécharger le PDF',g:['fille','filles','mec','mecs']},it:{amt:'Importo',one:'1 QR code per tutto il gruppo',pdf:'Scarica il PDF',g:['ragazza','ragazze','ragazzo','ragazzi']},es:{amt:'Importe',one:'1 código QR para todo el grupo',pdf:'Descargar el PDF',g:['chica','chicas','chico','chicos']},de:{amt:'Betrag',one:'1 QR-Code für die ganze Gruppe',pdf:'PDF herunterladen',g:['Mädel','Mädels','Junge','Jungs']}};
+const tkS=()=>TKS[L]||TKS.en,tkImgs={},tkCv={};
+const tkLim=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function tkRr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function tkWrap(x,t0,w,max){const ws=String(t0||'').split(' '),ln=[];let c='';for(const k of ws){const n=c?c+' '+k:k;if(x.measureText(n).width>w&&c){ln.push(c);c=k}else c=n}if(c)ln.push(c);return ln.slice(0,max)}
+function tkWho(T){const g=tkS().g,w=(n,i)=>n+' '+(n===1?g[i]:g[i+1]);if(T.grp)return[T.grp.nF?w(T.grp.nF,0):'',T.grp.nG?w(T.grp.nG,2):''].filter(Boolean).join(' · ');return T.sex==='F'?g[0]:g[2]}
+async function tkCanvas(T){const ev=evs.find(x=>x.id===(T.ev||'main'))||cfg,W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Poppins,Helvetica,Arial,sans-serif',MU='#9a9aa5',S=tkS();
+ x.fillStyle='#09090a';x.fillRect(0,0,W,H);
+ const lg=await tkLim(IMG_LOGO);if(lg){const h=170,w=lg.width*h/lg.height;x.drawImage(lg,(W-w)/2,70,w,h)}
+ x.strokeStyle='#2a2a30';x.lineWidth=2;x.beginPath();x.moveTo(90,300);x.lineTo(W-90,300);x.stroke();
+ const cvs=cover(ev.id),im=cvs?await tkLim(cvs):null,px=90,py=350,pw=480,ph=600;
+ x.save();tkRr(x,px,py,pw,ph,14);x.clip();if(im){const r=Math.max(pw/im.width,ph/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,px+(pw-w)/2,py+(ph-h)/2,w,h)}else{x.fillStyle='#1a1a1f';x.fillRect(px,py,pw,ph)}x.restore();
+ const cx=640,cw=W-90-cx;x.textAlign='left';x.fillStyle='#fff';x.font=`800 58px ${F}`;let y=py+58;
+ for(const l of tkWrap(x,(ev.title||'').toUpperCase(),cw,3)){x.fillText(l,cx,y);y+=68}
+ x.font=`500 30px ${F}`;x.fillStyle=MU;y+=6;const dt=ev.day?new Date(ev.day+'T12:00').toLocaleDateString(LC(),{weekday:'short',month:'short',day:'numeric'})+(ev.time?' · '+ev.time:''):(ev.time||'');if(dt){x.fillText(dt,cx,y);y+=44}
+ const pl=ev.place||ev.city||'';if(pl){x.fillText(pl,cx,y);y+=44}
+ y=Math.max(y+30,py+300);x.strokeStyle='#2a2a30';x.beginPath();x.moveTo(cx,y);x.lineTo(W-90,y);x.stroke();
+ y+=62;x.fillStyle=MU;x.font=`600 24px ${F}`;x.fillText((T.grp?S.one:(T.first+' '+T.last).trim()).toUpperCase(),cx,y);
+ let sz=50,wh=tkWho(T);x.font=`800 ${sz}px ${F}`;while(x.measureText(wh).width>cw&&sz>20){sz-=2;x.font=`800 ${sz}px ${F}`}x.fillStyle='#fff';y+=70;x.fillText(wh,cx,y);
+ const pF=+ev.priceF||0,pG=+ev.priceG||0,val=T.grp?(T.grp.nF*pF+T.grp.nG*pG):(T.sex==='F'?pF:pG),ay=py+ph;
+ x.fillStyle=MU;x.font=`600 24px ${F}`;x.fillText(S.amt.toUpperCase(),cx,ay-96);x.fillStyle='#fff';x.font=`800 80px ${F}`;x.fillText('$'+(Math.round(val*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}),cx,ay-14);
+ const dy=1030;x.setLineDash([16,12]);x.strokeStyle='#3a3a42';x.lineWidth=3;x.beginPath();x.moveTo(90,dy);x.lineTo(W-90,dy);x.stroke();x.setLineDash([]);
+ const qs=480,qx=(W-qs)/2,qy=dy+60;x.fillStyle='#fff';tkRr(x,qx-28,qy-28,qs+56,qs+56,24);x.fill();
+ const q=qrcode(0,'M');q.addData('LORZY-'+T.id);q.make();const n=q.getModuleCount(),m=qs/n;x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(qx+k*m),Math.floor(qy+r*m),Math.ceil(m),Math.ceil(m));
+ x.textAlign='center';x.fillStyle='#fff';x.font=`700 36px ${F}`;x.fillText('#'+String(T.id).slice(0,6).toUpperCase(),W/2,qy+qs+84);
+ x.font=`500 26px ${F}`;x.fillStyle=MU;x.fillText('lorzyeventmiami.com',W/2,H-40);return c}
+function tkPdfBlob(c){const d=c.toDataURL('image/jpeg',.93),b=atob(d.split(',')[1]),jpg=new Uint8Array(b.length);for(let i=0;i<b.length;i++)jpg[i]=b.charCodeAt(i);
+ const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length},w=c.width,h=c.height,PW=595,PH=Math.round(595*h/w);
+ add('%PDF-1.4\n');off[1]=len;add('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');off[2]=len;add('2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n');
+ off[3]=len;add(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
+ off[4]=len;add(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`);add(jpg);add('\nendstream endobj\n');
+ const cs=`q ${PW} 0 0 ${PH} 0 0 cm /I Do Q`;off[5]=len;add(`5 0 obj<</Length ${cs.length}>>stream\n${cs}\nendstream endobj\n`);
+ const xr=len;let xt='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)xt+=String(off[i]).padStart(10,'0')+' 00000 n \n';add(xt+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+async function tkPdf(id){const c=tkCv[id];if(!c)return;const blob=tkPdfBlob(c),f=new File([blob],'ticket-lorzy-event.pdf',{type:'application/pdf'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ticket-lorzy-event.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function tkVisual(T){const id=T.id;let n=0;const go=async()=>{const el=document.querySelector('[data-tk="'+id+'"]');if(!el){if(++n<30)setTimeout(go,100);return}
+  try{if(!tkImgs[id]){const c=await tkCanvas(T);tkCv[id]=c;tkImgs[id]=c.toDataURL('image/jpeg',.92)}el.innerHTML='<img alt="Ticket" src="'+tkImgs[id]+'" style="width:min(420px,100%);border-radius:4px;box-shadow:0 8px 30px #0006">'}catch(e){console.warn(e)}};
+ setTimeout(go,0);const tkL=tkImgs[id]?'<img alt="Ticket" src="'+tkImgs[id]+'" style="width:min(420px,100%);border-radius:4px;box-shadow:0 8px 30px #0006">':'<div class="pb-ld">…</div>';
+ return `<div style="text-align:center;margin:14px 0 6px"><div data-tk="${esc(id)}">${tkL}</div><p style="margin:16px 0 0"><button class="pb-btn" onclick="tkPdf('${esc(id)}')">⬇ ${esc(tkS().pdf)}</button></p></div>`}
 function ticketView(){const id=tid(),shell=b=>hdr()+`<div class="pb-tk">${b}</div>`+footV();
  if(!tk)return shell(`<div class="pb-ld">${t('tk_load')}</div>`);
  if(tk.err||!tk.first)return shell(`<div class="pb-bx pb-ok"><h2>${t('tk_nf')}</h2><p class="pb-nt">${esc((tk&&tk.why)||'')}</p><button class="pb-btn" onclick="goSec('events')">${t('see_ev')}</button></div>`);
