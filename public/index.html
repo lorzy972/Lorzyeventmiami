@@ -377,6 +377,18 @@ body.pub #pb-buy{padding-bottom:90px}
 /* v6: bande bleue en horizontal sur mobile */
 @media(max-width:720px){.pb-stp{grid-template-columns:repeat(3,1fr);gap:8px;padding:34px 12px}.pb-stp div{flex-direction:column;text-align:center;gap:10px;font-size:12.5px;line-height:1.25}.pb-stp b{flex:0 0 36px;width:36px;height:36px;font-size:16px}.pb-stp span{display:inline}}
 
+
+.tp-ov{position:fixed;inset:0;z-index:60;background:#000c;display:flex;align-items:flex-end;justify-content:center}
+.tp-p{background:#09090a;border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);max-height:94vh;overflow:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.tp-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tp-hd b{font-size:16px}
+.tp-pl{position:relative;width:100%;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101013;touch-action:manipulation;user-select:none}
+.tp-pl img{display:block;width:100%;height:auto;pointer-events:none}.tp-bg{aspect-ratio:4/5;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 28px)}
+.tp-t{position:absolute;transform:translate(-50%,-50%);min-width:30px;min-height:30px;border-radius:10px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#09090acc);color:#fff;font:700 11px Poppins,system-ui,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.tp-t.rd{border-radius:50%}.tp-t.tk{border-color:#55555e;background:#2a2a30cc;color:#77777f;cursor:not-allowed}.tp-t.on{border-color:var(--p);background:var(--p);color:#09090a;box-shadow:0 0 0 4px #ffa9c24d}
+.tp-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px;font-size:11px;color:var(--mu)}.tp-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.tp-lg i.g{background:#55555e}.tp-lg i.p{background:var(--p)}
+.tp-dt{border:1px solid var(--line);border-radius:16px;padding:14px;background:#101013}.tp-n{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.tp-n b{font-size:18px}.tp-n em{font-style:normal;color:var(--p);font-size:12px}
+.tp-r{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);padding:3px 0}.tp-r b{color:var(--tx)}.tp-r.big{font-size:15px;color:var(--tx);margin-top:6px}.tp-r.big b{font-size:20px}
+.tp-sel{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--p);border-radius:14px;padding:10px 12px}.tp-sel div b{display:block}.tp-sel div span{font-size:12px;color:var(--mu)}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap"><style>
 .pb-hd .pb-wrap{gap:30px}
 .pb-nl{display:flex;gap:30px;align-items:center}
@@ -554,7 +566,7 @@ function ccBanner(){if(ccGet()||document.getElementById('ccb')||location.pathnam
 setTimeout(ccBanner,900);
 const refOf=()=>{const o=getRec();return o?cleanRef(o.r):''};
 const base=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
-const isSys=p=>['logo','site'].includes(p.id)||p.id.startsWith('cover_');
+const isSys=p=>['logo','site'].includes(p.id)||p.id.startsWith('cover_')||p.id.startsWith('plan_');
 const evPh=id=>photos.filter(p=>!isSys(p)&&(p.ev||'main')===id).sort((a,b)=>a.o-b.o);
 const cover=id=>((photos.find(p=>p.id==='cover_'+id)||{}).src)||((photos.find(p=>p.id==='cover_'+(((evs||[]).find(x=>x.id===id)||{}).series||'-'))||{}).src)||((evPh(id)[0]||{}).src)||'';
 const brand=()=>{const l=(photos.find(p=>p.id==='logo')||{}).src;return l?`<img class="brand" src="${l}" alt="">`:'<div class="logo">LORZY EVENTS</div>'};
@@ -577,7 +589,7 @@ const t=k=>{const v=(I18N[L][k]!==undefined?I18N[L][k]:I18N.en[k]);return v===un
 const LC=()=>LCS[L];
 function setLang(l){if(!I18N[l])return;L=l;try{localStorage.setItem('lz_lang',l)}catch(e){}document.documentElement.lang=l;render()}
 
-let evsLoaded=false,qty={F:0,G:0},wl='',stage='buy',ck=null,perr='',busyPay=false,jump=false,friOpen=false,draft={},tks=[];
+let evsLoaded=false,qty={F:0,G:0},wl='',stage='buy',ck=null,perr='',busyPay=false,jump=false,friOpen=false,draft={},tks=[];let tbl='',takenT=[],tpSel='';
 const p0=n=>{n=+n||0;return '$'+(Number.isInteger(n)?n:n.toFixed(2))},m2=c=>'$'+(Math.round(c)/100).toFixed(2);
 const isPast=e=>!!e.day&&e.day<today();
 const pastEvs=()=>evs.filter(e=>!e.hidden&&isPast(e)).sort((a,b)=>b.day.localeCompare(a.day));
@@ -585,10 +597,14 @@ const igh=()=>{const co=site().co||{};return (co.insta||ig()||(evs.find(e=>e.ins
 const ctc=()=>{const co=site().co||{};return co.contact||(evs.find(e=>e.contact)||{}).contact||''};
 const FEE=()=>{const f=site().fees||{};return{pct:Math.max(0,+f.pct||0),fixed:Math.max(0,+f.fixed||0),label:(f.label&&f.label!=='Service fees')?f.label:t('svc')}};
 const feeC=(sub,n)=>{const f=FEE();return Math.round(sub*f.pct/100+Math.round(f.fixed*100)*n)};
-const sC=()=>Math.round(qty.F*priceNow('F')*100)+Math.round(qty.G*priceNow('G')*100);
+const tbs=()=>cfg.vip===true&&Array.isArray(cfg.tables)?cfg.tables:[];
+const tbO=()=>tbs().find(x=>x.id===tbl)||null;
+const tbC=()=>tbO()?Math.round((+tbO().dep||0)*100):0;
+const nT=()=>qty.F+qty.G+(tbO()?1:0);
+const sC=()=>Math.round(qty.F*priceNow('F')*100)+Math.round(qty.G*priceNow('G')*100)+tbC();
 const dLong=e=>e.day?new Date(e.day+'T12:00').toLocaleDateString(LC(),{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'';
 function keep(){[['f','pb-f'],['l','pb-l'],['e','pb-e'],['p','pb-p'],['pc','pb-pc']].forEach(([k,id])=>{const el=document.getElementById(id);if(el)draft[k]=el.value})}
-function resetBuy(){qty={F:0,G:0};wl='';stage='buy';done=false;perr='';if(ck){try{ck.destroy()}catch(e){}ck=null}syncSheet()}
+function resetBuy(){tbl='';tpSel='';qty={F:0,G:0};wl='';stage='buy';done=false;perr='';if(ck){try{ck.destroy()}catch(e){}ck=null}syncSheet()}
 const rb=()=>{const b=$('#pb-buy');if(b)b.innerHTML=buyV();syncSheet()};
 /* routing */
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -670,14 +686,35 @@ const refP=()=>{const c=(draft.pc||'').trim().toLowerCase();return c||refOf()};
 const perFee=x=>{const f=FEE();return Math.round((priceNow(x)*f.pct/100+f.fixed)*100)};
 const tRow2=x=>{const f=fullP(x),n=qty[x],a=avail(x),lbl=x==='F'?t('girl_t'):t('guy_t');
  return `<div class="pb-tkl ${x==='F'?'f':'g'} ${f?'so':''} ${n?'on':''}"><span class="dot"></span><div class="nm"><b>${lbl}</b><span>${p0(priceNow(x))} <em>+ ${m2(perFee(x))} ${t('fee_w')}</em></span>${f?`<small>${t('sold')}</small>`:a<4?`<small>${t('left')(a)}</small>`:''}</div>${f?'':`<div class="pb-q"><button type="button" aria-label="Remove" onclick="qd('${x}',-1)" ${n?'':'disabled'}>−</button><b>${n}</b><button type="button" aria-label="Add" onclick="qd('${x}',1)" ${n>=a?'disabled':''}>+</button></div>`}</div>`};
+
+/* ===== Tables VIP ===== */
+const TT={en:{h:'VIP tables',s:'Reserve a table with a deposit. The deposit counts toward your minimum spend.',pick:'Choose a table',chg:'Change table',rm:'Remove',dep:'Deposit',min:'Min. spend',cap:n=>'Up to '+n+' guests',ok:'Select this table',plan:'Pick your table on the map',hint:'Tap a table to see details',free:'Available',taken:'Taken',sel:'Selected',gone:'This table was just taken. Please pick another one.',rest:a=>a+' left to pay at the venue',pay:'Deposit to pay now',done:'Done'},
+fr:{h:'Tables VIP',s:"Réserve une table avec un acompte. L'acompte est déduit de ta consommation minimum.",pick:'Choisir une table',chg:'Changer de table',rm:'Retirer',dep:'Acompte',min:'Conso min.',cap:n=>"Jusqu'à "+n+' personnes',ok:'Choisir cette table',plan:'Choisis ta table sur le plan',hint:'Touche une table pour voir les détails',free:'Disponible',taken:'Prise',sel:'Choisie',gone:"Cette table vient d'être prise. Choisis-en une autre.",rest:a=>a+' à régler sur place',pay:'Acompte à payer maintenant',done:'Terminé'},
+it:{h:'Tavoli VIP',s:"Prenota un tavolo con un acconto. L'acconto è detratto dalla consumazione minima.",pick:'Scegli un tavolo',chg:'Cambia tavolo',rm:'Rimuovi',dep:'Acconto',min:'Consumo min.',cap:n=>'Fino a '+n+' persone',ok:'Scegli questo tavolo',plan:'Scegli il tavolo sulla mappa',hint:'Tocca un tavolo per i dettagli',free:'Disponibile',taken:'Preso',sel:'Scelto',gone:'Questo tavolo è stato appena preso. Scegline un altro.',rest:a=>a+' da pagare in loco',pay:'Acconto da pagare ora',done:'Fatto'},
+es:{h:'Mesas VIP',s:'Reserva una mesa con un depósito. El depósito se descuenta de tu consumo mínimo.',pick:'Elegir una mesa',chg:'Cambiar mesa',rm:'Quitar',dep:'Depósito',min:'Consumo mín.',cap:n=>'Hasta '+n+' personas',ok:'Elegir esta mesa',plan:'Elige tu mesa en el plano',hint:'Toca una mesa para ver los detalles',free:'Disponible',taken:'Ocupada',sel:'Elegida',gone:'Esta mesa acaba de ser ocupada. Elige otra.',rest:a=>a+' por pagar en el local',pay:'Depósito a pagar ahora',done:'Listo'},
+de:{h:'VIP-Tische',s:'Reserviere einen Tisch mit Anzahlung. Die Anzahlung wird auf deinen Mindestverzehr angerechnet.',pick:'Tisch wählen',chg:'Tisch ändern',rm:'Entfernen',dep:'Anzahlung',min:'Mindestverzehr',cap:n=>'Bis zu '+n+' Personen',ok:'Diesen Tisch wählen',plan:'Wähle deinen Tisch auf dem Plan',hint:'Tippe auf einen Tisch für Details',free:'Frei',taken:'Vergeben',sel:'Gewählt',gone:'Dieser Tisch wurde gerade vergeben. Bitte wähle einen anderen.',rest:a=>a+' vor Ort zu zahlen',pay:'Jetzt zu zahlende Anzahlung',done:'Fertig'}};
+const tT=k=>((TT[L]||TT.en)[k]!==undefined?(TT[L]||TT.en)[k]:TT.en[k]);
+const tCol=o=>/^#[0-9a-fA-F]{6}$/.test(o.c||'')?o.c:'#16f3fe';
+const planSrc=()=>{const e=evs.find(x=>x.id===curEv)||{};return((photos.find(p=>p.id==='plan_'+curEv)||{}).src)||((photos.find(p=>p.id==='plan_'+(e.series||'-'))||{}).src)||''};
+async function loadTaken(){try{const r=await SB.rpc('get_tables',{p_ev:curEv});takenT=Array.isArray(r&&r.data)?r.data:[]}catch(e){takenT=[]}if(document.getElementById('pb-tp'))renderTp()}
+function tblBox(){const o=tbO();return `<div class="pb-bx tp-box"><h2>${tT('h')}</h2><p class="pb-p" style="margin-bottom:12px">${tT('s')}</p>${o?`<div class="tp-sel"><div><b>${esc(o.name||('Table '+o.id))}</b><span>${tT('dep')} ${m2(tbC())} · ${tT('min')} ${p0(+o.min||0)}</span></div><button type="button" class="pb-bw" onclick="tbl='';keep();rb()">${tT('rm')}</button></div><button type="button" class="pb-bw" style="margin-top:8px" onclick="openTp()">${tT('chg')}</button>`:`<button type="button" class="pb-btn full" onclick="openTp()">${tT('pick')}</button>`}</div>`}
+function openTp(){keep();tpSel=tbl;let o=document.getElementById('pb-tp');if(!o){o=document.createElement('div');o.id='pb-tp';o.className='tp-ov';document.body.appendChild(o);document.body.style.overflow='hidden'}renderTp();loadTaken()}
+function closeTp(){const o=document.getElementById('pb-tp');if(o)o.remove();document.body.style.overflow=''}
+function tpPick(id){tpSel=id;renderTp()}
+function tpOk(){if(tbs().some(x=>x.id===tpSel)&&!takenT.includes(tpSel)){tbl=tpSel}closeTp();rb()}
+function renderTp(){const o=document.getElementById('pb-tp');if(!o)return;const T=tbs(),src=planSrc(),sel=T.find(x=>x.id===tpSel&&!takenT.includes(x.id)),
+ pin=T.map(x=>{const tk=takenT.includes(x.id),on=x.id===tpSel&&!tk,w=Math.max(3,Math.min(40,+x.w||8)),h=Math.max(3,Math.min(40,+x.h||8));return `<button type="button" class="tp-t${tk?' tk':''}${on?' on':''}${x.r?' rd':''}" style="left:${Math.max(0,Math.min(100,+x.x||0))}%;top:${Math.max(0,Math.min(100,+x.y||0))}%;width:${w}%;height:${h}%;--c:${tCol(x)}" ${tk?'disabled':''} onclick="tpPick('${esc(x.id)}')" aria-label="${esc(x.name||x.id)}"><span>${esc(String(x.id).slice(0,5))}</span></button>`}).join('');
+ const zs=[...new Map(T.map(x=>[x.z||'',x])).values()].filter(x=>x.z);
+ o.innerHTML=`<div class="tp-p"><div class="tp-hd"><b>${tT('plan')}</b><button type="button" class="x" aria-label="Close" onclick="closeTp()">✕</button></div><div class="tp-pl">${src?`<img src="${esc(src)}" alt="" draggable="false">`:'<div class="tp-bg"></div>'}${pin}</div><div class="tp-lg">${zs.map(x=>`<span><i style="background:${tCol(x)}"></i>${esc(x.z)}</span>`).join('')}<span><i class="g"></i>${tT('taken')}</span><span><i class="p"></i>${tT('sel')}</span></div>
+ <div class="tp-dt">${sel?`<div class="tp-n"><b>${esc(sel.name||('Table '+sel.id))}</b>${sel.z?`<em>${esc(sel.z)}</em>`:''}</div><div class="tp-r"><span>${tT('cap')(+sel.cap||0)}</span><span>${tT('min')} <b>${p0(+sel.min||0)}</b></span></div><div class="tp-r big"><span>${tT('pay')}</span><b>${p0(+sel.dep||0)}</b></div><p class="pb-nt" style="text-align:left;margin:4px 0 12px">${tT('rest')(p0(Math.max(0,(+sel.min||0)-(+sel.dep||0))))}</p><button type="button" class="pb-btn full" onclick="tpOk()">${tT('ok')}</button>`:`<p class="pb-nt">${tT('hint')}</p>`}</div></div>`}
 function buyV(){if(done)return doneV();if(wl)return wlV();
- const n=qty.F+qty.G,sub=sC(),fee=feeC(sub,n),tot=sub+fee;
- return `<div class="pb-bx"><h2>${t('tix_h')}</h2>${packSel?packBanner():''}${tRow2('F')}${tRow2('G')}<p class="pb-nt" style="text-align:left;margin-top:14px">${t('fee_note')}</p></div>${n?`<div class="pb-bar"><div><small>${t('tn')(n)}</small><b>${m2(tot)}</b></div><button type="button" class="pb-btn" onclick="keep();openSheet()">${t('cont')}</button></div>`:''}`}
+ const n=nT(),sub=sC(),fee=feeC(sub,n),tot=sub+fee;
+ return `<div class="pb-bx"><h2>${t('tix_h')}</h2>${packSel?packBanner():''}${tRow2('F')}${tRow2('G')}<p class="pb-nt" style="text-align:left;margin-top:14px">${t('fee_note')}</p></div>${tbs().length?tblBox():''}${n?`<div class="pb-bar"><div><small>${t('tn')(n)}</small><b>${m2(tot)}</b></div><button type="button" class="pb-btn" onclick="keep();openSheet()">${t('cont')}</button></div>`:''}`}
 let warmed=false;function warm(){if(warmed)return;warmed=true;try{loadStripe().catch(()=>{});fetch(FN_URL,{method:'OPTIONS'}).catch(()=>{})}catch(e){}}
 function openSheet(){stage='info';rb();warm()}
 function closeSheet(){keep();if(ck){try{ck.destroy()}catch(e){}ck=null}stage='buy';rb()}
-function sheetV(){const n=qty.F+qty.G,sub=sC(),fee=feeC(sub,n),tot=sub+fee;
- const ln=[['F',t('girl_t')],['G',t('guy_t')]].filter(([x])=>qty[x]).map(([x,l])=>`<div><span>${qty[x]} × ${l}</span><span>${m2(Math.round(qty[x]*priceNow(x)*100))}</span></div>`).join('');
+function sheetV(){const n=nT(),sub=sC(),fee=feeC(sub,n),tot=sub+fee;
+ const ln=[['F',t('girl_t')],['G',t('guy_t')]].filter(([x])=>qty[x]).map(([x,l])=>`<div><span>${qty[x]} × ${l}</span><span>${m2(Math.round(qty[x]*priceNow(x)*100))}</span></div>`).join('')+(tbO()?`<div><span>${esc(tbO().name||'Table')} · ${tT('dep')}</span><span>${m2(tbC())}</span></div>`:'');
  const hd=(ttl,back)=>`<div class="pb-sht">${back?`<button type="button" class="bk" onclick="payBack()">‹</button>`:'<i></i>'}<b>${ttl}</b><button type="button" class="x" aria-label="Close" onclick="closeSheet()">✕</button></div>`;
  if(stage==='pay')return hd(t('sp'),1)+`<p class="pb-ssum">${t('tn')(n)} · <b>${m2(payTot)}</b></p><div class="pb-ck" id="pb-ck"></div><p class="pb-nt">${t('conf_p')}</p>`;
  return hd(t('co_h'))+`<details class="pb-os"><summary><span>${t('tn')(n)} · ${esc(packSel?cfg.title+' + '+(hv()||{}).title:cfg.title)}</span><b>${m2(tot)}</b></summary>${ln}<div><span>${esc(FEE().label)}</span><span>${m2(fee)}</span></div></details><form onsubmit="return payGo(event)" novalidate><div class="pb-fm">${fld(t('fn'),'pb-f','f',{a:'autocomplete="given-name"'})}${fld(t('ln'),'pb-l','l',{a:'autocomplete="family-name"'})}${fld(t('em'),'pb-e','e',{w:1,a:'type="email" inputmode="email" autocomplete="email"'})}</div><details class="pb-dt" ${draft.pc?'open':''}><summary>${t('hp')}</summary><input class="pb-in" id="pb-pc" placeholder="${t('promo_ph')}" value="${esc(draft.pc||'')}" oninput="draft.pc=this.value"></details>${friendsBox()}<p class="pb-er" id="pb-er">${esc(perr)}</p><button class="pb-btn full" id="pb-go" style="margin-top:14px">${t('proceed')(m2(tot))}</button></form><p class="pb-nt">${t('secure')}</p>`}
@@ -691,7 +728,7 @@ function wlGo(x){keep();wl=x;rb()}
 let payTot=0;
 function payBack(){if(ck){try{ck.destroy()}catch(e){}ck=null}stage='info';rb()}
 const loadStripe=()=>window.Stripe?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://js.stripe.com/v3/';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
-async function payGo(ev){if(ev)ev.preventDefault();if(busyPay)return false;keep();const n=qty.F+qty.G,btn=$('#pb-go');
+async function payGo(ev){if(ev)ev.preventDefault();if(busyPay)return false;keep();const n=nT(),btn=$('#pb-go');
  const fail=t=>{perr=t;const e=$('#pb-er');if(e)e.textContent=t;return false};perr='';
  if(!n)return fail(t('e_pick'));
  const f=(draft.f||'').trim(),l=(draft.l||'').trim(),em=(draft.e||'').trim().toLowerCase();
@@ -702,9 +739,10 @@ async function payGo(ev){if(ev)ev.preventDefault();if(busyPay)return false;keep(
  busyPay=true;if(btn){btn.disabled=true;btn.textContent=t('moment')}
  const oid=uid()+uid(),list=[...Array(qty.F).fill('F'),...Array(qty.G).fill('G')],ts=Date.now(),house=cfg.type==='house',names=list.map((x,i)=>({first:f,last:i?l+' +'+i:l})),rows=[];
  list.forEach((x,i)=>{const id=uid(),P={first:names[i].first,last:names[i].last,email:em,wa:(draft.p||'').trim(),nat:'',sex:x,friends:house?[]:[...names.filter((_,j)=>j!==i),...(i?[]:fr)],boat:null,ev:curEv,wait:false,ref:refP(),pack:!!packSel,packId:packSel?id:'',off:packSel?hoff():0,t:ts+i,orderId:oid,n:i+1};rows.push({id,...P});if(packSel)rows.push({...P,id:uid(),ev:packSel,friends:[],off:0})});
+ if(tbO()){rows.push({id:uid(),first:f,last:l,email:em,wa:(draft.p||'').trim(),nat:'',sex:'G',friends:[],boat:null,ev:curEv,wait:false,ref:refP(),pack:false,packId:'',off:0,t:ts+50,orderId:oid,n:list.length+1,tbl:tbl})}
  const hg={};rows.forEach(r=>(hg[r.ev]=hg[r.ev]||[]).push(r));Object.values(hg).forEach(g=>{if(g.length>1)g.forEach(r=>{r.grpId=g[0].id})});
  const{error}=await SB.from('bookings').insert(rows.map(r=>{const{id,...d}=r;return{id,data:d}}));
- if(error){busyPay=false;if(btn){btn.disabled=false;btn.textContent=t('pay')(m2(sC()+feeC(sC(),n)))}return fail(t('e_save')(error.message))}
+ if(error){if(/table_taken/.test(error.message||'')){tbl='';tpSel='';loadTaken()}busyPay=false;if(btn){btn.disabled=false;btn.textContent=t('pay')(m2(sC()+feeC(sC(),n)))}return fail(/table_taken/.test(error.message||'')?tT('gone'):t('e_save')(error.message))}
  try{localStorage.setItem('lastBooking',rows[0].id);localStorage.setItem('lastOrder',JSON.stringify(rows.filter(r=>r.ev===curEv&&(!r.grpId||r.id===r.grpId)).map(r=>r.id)))}catch(e){}
  const pk=(site().stripePk||'').trim();
  if(pk.startsWith('pk_')){try{
@@ -747,8 +785,8 @@ async function tkCanvas(T){const ev=evs.find(x=>x.id===(T.ev||'main'))||cfg,W=12
  const pl=ev.place||ev.city||'';if(pl){x.fillText(pl,cx,y);y+=44}
  y=Math.max(y+30,py+300);x.strokeStyle='#2a2a30';x.beginPath();x.moveTo(cx,y);x.lineTo(W-90,y);x.stroke();
  y+=62;x.fillStyle=MU;x.font=`600 24px ${F}`;x.fillText((T.grp?S.one:(T.first+' '+T.last).trim()).toUpperCase(),cx,y);
- let sz=50,wh=tkWho(T);x.font=`800 ${sz}px ${F}`;while(x.measureText(wh).width>cw&&sz>20){sz-=2;x.font=`800 ${sz}px ${F}`}x.fillStyle='#fff';y+=70;x.fillText(wh,cx,y);
- const pF=+ev.priceF||0,pG=+ev.priceG||0,val=T.grp?(T.grp.nF*pF+T.grp.nG*pG):(T.sex==='F'?pF:pG),ay=py+ph;
+ let sz=50,wh=T.tbl?(T.tblName||('Table '+T.tbl)):tkWho(T);x.font=`800 ${sz}px ${F}`;while(x.measureText(wh).width>cw&&sz>20){sz-=2;x.font=`800 ${sz}px ${F}`}x.fillStyle='#fff';y+=70;x.fillText(wh,cx,y);
+ const pF=+ev.priceF||0,pG=+ev.priceG||0,val=T.tbl?(+((ev.tables||[]).find(q=>q.id===T.tbl)||{}).dep||0):T.grp?(T.grp.nF*pF+T.grp.nG*pG):(T.sex==='F'?pF:pG),ay=py+ph;
  x.fillStyle=MU;x.font=`600 24px ${F}`;x.fillText(S.amt.toUpperCase(),cx,ay-96);x.fillStyle='#fff';x.font=`800 80px ${F}`;x.fillText('$'+(Math.round(val*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}),cx,ay-14);
  const dy=1030;x.setLineDash([16,12]);x.strokeStyle='#3a3a42';x.lineWidth=3;x.beginPath();x.moveTo(90,dy);x.lineTo(W-90,dy);x.stroke();x.setLineDash([]);
  const qs=480,qx=(W-qs)/2,qy=dy+60;x.fillStyle='#fff';tkRr(x,qx-28,qy-28,qs+56,qs+56,24);x.fill();
