@@ -435,13 +435,32 @@ const tbOk=id=>/^[A-Za-z0-9_-]{1,20}$/.test(id);
 function tablesDr(id){const e=evs.find(x=>x.id===id);if(!e)return;const pl=photos.find(p=>p.id==='plan_'+id);
  st.tb={id,vip:e.vip===true,tables:JSON.parse(JSON.stringify(Array.isArray(e.tables)?e.tables:[])),plan:pl?pl.src:'',planOld:!!pl,sel:-1};
  drawer('Tables VIP',esc(e.title),'<div id="tbb"></div>','<button class="btn o" onclick="closeDr()">Annuler</button><button class="btn" id="tbsave" onclick="tbSave()">Enregistrer</button>');tbR()}
+
+/* ---- Modèle : plan de club (42 tables, 5 niveaux de prix), à adapter ---- */
+function tbClubTpl(){
+ const X0=60,Y0=150,W=1090,H=430,px=x=>Math.round((x-X0)/W*1000)/10,py=y=>Math.round((y-Y0)/H*1000)/10;
+ const lv={a:['#5eead4',1000,[[10,143,509],[11,204,509],[12,294,509],[13,355,509],[14,863,509],[15,924,509],[16,985,509]]],
+  b:['#16f3fe',1500,[[20,270,366],[21,333,366],[24,890,366],[26,1077,421],[27,1077,358],[28,1077,296]]],
+  c:['#f5c451',2000,[[22,397,366],[23,823,366],[25,955,366],[30,289,224],[31,362,224],[35,881,224],[36,952,224]]],
+  d:['#ffa9c2',3000,[[32,460,224],[40,523,366],[41,602,366],[42,680,366]]],
+  e:['#a78bfa',4000,[[33,713,224],[34,785,224]]]};
+ const tables=[];Object.values(lv).forEach(([c,min,l])=>l.forEach(([n,x,y])=>tables.push({id:String(n),name:'Table '+n,z:'$'+min.toLocaleString('en-US'),cap:min>=3000?10:min>=2000?8:6,min,dep:min/10,x:px(x),y:py(y),w:3.6,h:8.4,c,r:false})));
+ tables.sort((a,b)=>+a.id-+b.id);
+ const L='stroke="#3a3a44" stroke-width="2" fill="none"',R=(x,y,w,h,r=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${L}/>`,
+ T=(x,y,t,s=15)=>`<text x="${x}" y="${y}" fill="#9a9ab4" font-family="Poppins,Arial,sans-serif" font-size="${s}" font-weight="700" text-anchor="middle" letter-spacing="2">${t}</text>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X0} ${Y0} ${W} ${H}" width="${W}" height="${H}"><rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="#101013"/>${R(72,184,1066,383,4)}<path d="M267 184V160H1138V184" ${L}/>${R(22,318,53,97,3)}${R(115,341,95,51,4)}
+ ${R(236,191,171,69)}${R(421,191,77,69)}${R(668,191,161,69)}${R(837,191,159,69)}${R(1041,260,71,200)}${R(234,331,202,71)}${R(478,331,249,71)}${R(777,331,218,71)}${R(107,474,136,71)}${R(253,474,140,71)}${R(825,474,197,71)}
+ <path d="M513 185H660V232A73 38 0 0 1 513 232Z" ${L}/>${T(586,225,'DJ',16)}${T(586,248,'BOOTH',16)}${R(472,453,278,87,4)}${T(611,505,'BAR',26)}${T(48,442,'FRONT',13)}</svg>`;
+ return{tables,plan:'data:image/svg+xml;base64,'+btoa(svg)}}
+function tbUseTpl(){const w=st.tb;if(w.tables.length&&!confirm('Remplacer les tables actuelles par le modèle ?'))return;const t=tbClubTpl();w.tables=t.tables;w.plan=t.plan;w.vip=true;w.sel=-1;tbR()}
+
 function tbDrag(ev,i){const t=st.tb.tables[i],pl=$('#tbpl'),r=pl.getBoundingClientRect(),el=ev.currentTarget;st.tb.sel=i;el.setPointerCapture(ev.pointerId);
  const mv=m=>{t.x=Math.round(Math.max(0,Math.min(100,(m.clientX-r.left)/r.width*100))*10)/10;t.y=Math.round(Math.max(0,Math.min(100,(m.clientY-r.top)/r.height*100))*10)/10;el.style.left=t.x+'%';el.style.top=t.y+'%'},
  up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);tbR()};el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)}
 function tbR(){const w=st.tb,el=$('#tbb');if(!el)return;const T=w.tables,sl=T[w.sel];
  el.innerHTML=`<label style="display:flex;gap:10px;align-items:center;margin:0 0 12px"><input type="checkbox" ${w.vip?'checked':''} onchange="st.tb.vip=this.checked"> <b>Activer les tables VIP pour cette offre</b></label>
  <div class="hint" style="margin-bottom:10px">1. Ajoute l'image de ton plan (facultatif). 2. Crée les tables. 3. Glisse chaque table à sa place. Le client voit les tables prises en grisé et paie seulement l'acompte.</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label class="btn o" style="margin:0;cursor:pointer">Image du plan<input type="file" accept="image/*" hidden onchange="tbPlan(this.files[0])"></label>${w.plan?'<button class="btn o dg" onclick="st.tb.plan=\'\';tbR()">Retirer l\'image</button>':''}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn o" onclick="tbUseTpl()">Modèle : plan de club (42 tables)</button><label class="btn o" style="margin:0;cursor:pointer">Image du plan<input type="file" accept="image/*" hidden onchange="tbPlan(this.files[0])"></label>${w.plan?'<button class="btn o dg" onclick="st.tb.plan=\'\';tbR()">Retirer l\'image</button>':''}</div>
  <div id="tbpl" style="position:relative;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#101013;${w.plan?'':'aspect-ratio:4/5;'}">${w.plan?`<img src="${w.plan}" style="display:block;width:100%;pointer-events:none" alt="">`:''}${T.map((t,i)=>`<div onpointerdown="tbDrag(event,${i})" style="position:absolute;left:${t.x}%;top:${t.y}%;width:${t.w||8}%;height:${t.h||8}%;min-width:30px;min-height:30px;transform:translate(-50%,-50%);border:2px solid ${t.c||'#16f3fe'};background:${(t.c||'#16f3fe')}33;${t.r?'border-radius:50%':'border-radius:8px'};${i===w.sel?'outline:3px solid #ffa9c2;':''}display:flex;align-items:center;justify-content:center;font:700 11px system-ui;color:#fff;touch-action:none;cursor:grab">${esc(String(t.id).slice(0,5))}</div>`).join('')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" onclick="tbAdd()">${ic('plus')} Table</button><button class="btn o" onclick="tbBulk()">${ic('plus')} Ajouter plusieurs</button></div>
  <div id="tbbulk"></div>
