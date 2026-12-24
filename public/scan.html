@@ -63,13 +63,15 @@ let cardTok=0;const card=(col,t,n,i,btns)=>{const k=++cardTok;if(!btns)setTimeou
 function show(p){if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}const r=$('#res');
  if(!p){r.innerHTML=card('#b3362a','NOT FOUND','Unknown ticket','');return}
  if(p.grpId){gsel=null;showGroup(p);return}
- const e=evs.find(x=>x.id===(p.ev||'main'))||{},info=`${esc(evName(p.ev||'main'))}<br>${p.sex==='F'?'Girl':'Guy'}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`,nm=esc(p.first+' '+p.last);
+ const e=evs.find(x=>x.id===(p.ev||'main'))||{},info=`${esc(evName(p.ev||'main'))}<br>${scanWho(p,e)}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`,nm=esc(p.first+' '+p.last);
  if((p.ev||'main')!==cur)r.innerHTML=card('#a5651b','WRONG EVENT',nm,info+'<br>Scanner is set to: '+esc(evName(cur)),`<button class="btn" onclick="switchEv('${p.ev||'main'}','${p.id}')">Switch to this event</button>`);
  else if(p.wait)r.innerHTML=card('#b3362a','WAITLIST ONLY',nm,info);
  else if(p.in)r.innerHTML=card('#a5651b','ALREADY IN',nm,info+'<br>Entered at '+new Date(p.in).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
  else if(p.paid)r.innerHTML=card('#1f7a4d','VALID',nm,info,`<button class="btn" onclick="checkIn('${p.id}',0)">Check in</button>`);
- else r.innerHTML=card('#b3362a','NOT PAID',nm,info+'<br>Amount due: $'+((p.sex==='F'?e.priceF:e.priceG)-(+p.off||0)),`<button class="b2" onclick="checkIn('${p.id}',1)">Paid cash · check in</button>`)}
-async function autoIn(p){const info=`${esc(evName(p.ev||'main'))}<br>${p.sex==='F'?'Girl':'Guy'}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`;await checkIn(p.id,0,info);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}setTimeout(()=>{if(busy&&stream&&$('#res').dataset.auto===p.id)nextScan()},1300)}
+ else r.innerHTML=card('#b3362a','NOT PAID',nm,info+'<br>Amount due: $'+(dueOf(p,e)-(+p.off||0)),`<button class="b2" onclick="checkIn('${p.id}',1)">Paid cash · check in</button>`)}
+const scanWho=(p,e)=>p.tbl?('Table '+(((e.tables||[]).find(t=>t.id===p.tbl)||{}).name||p.tbl)):p.tier?(((e.tiers||[]).find(t=>t.id===p.tier)||{}).name||'Ticket'):(p.sex==='F'?'Girl':'Guy');
+const dueOf=(p,e)=>p.tbl?+((e.tables||[]).find(t=>t.id===p.tbl)||{}).dep||0:p.tier?+((e.tiers||[]).find(t=>t.id===p.tier)||{}).price||0:(p.sex==='F'?e.priceF:e.priceG);
+async function autoIn(p){const info=`${esc(evName(p.ev||'main'))}<br>${scanWho(p,e)}${(p.friends||[]).length?' · '+p.friends.length+' friend(s)':''}`;await checkIn(p.id,0,info);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}setTimeout(()=>{if(busy&&stream&&$('#res').dataset.auto===p.id)nextScan()},1300)}
 async function checkIn(id,cash,info){const{data}=await SB.from('bookings').select('data').eq('id',id).single();if(!data)return alert('Not found');
  if(data.data.in){show({id,...data.data});return}
  const v={...data.data,in:Date.now(),...(cash?{paid:true,paidAt:Date.now(),via:'cash'}:{})};const{error}=await SB.from('bookings').update({data:v}).eq('id',id);if(error)return alert(error.message);

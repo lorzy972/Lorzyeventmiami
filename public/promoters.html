@@ -72,7 +72,7 @@ const IC={ev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const siteLink=()=>location.origin+'/'+encodeURIComponent((D&&D.code||'').toLowerCase());
 
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];let allEvs=[];
-const slugBase=e=>{if(!e.day||!/^\d{4}-\d{2}-\d{2}$/.test(e.day))return null;const[y,m,d]=e.day.split('-');return (e.cat==='club'?'boite':e.type==='house'?'house':'boat')+'-'+(+d)+MON[+m-1]};
+const slugBase=e=>{if(!e.day||!/^\d{4}-\d{2}-\d{2}$/.test(e.day))return null;const[y,m,d]=e.day.split('-');return (e.cat==='club'?'boite':e.cat==='event'?'event':e.type==='house'?'house':'boat')+'-'+(+d)+MON[+m-1]};
 function evSlug(e){const b=slugBase(e);if(!b)return String(e.id).replace(/^ev_/,'');const same=allEvs.filter(x=>slugBase(x)===b).sort((a,c)=>a.id<c.id?-1:1),k=same.findIndex(x=>x.id===e.id);return k>0?b+'-'+(k+1):b}
 async function loadEvents(){const r=await SB.from('cfg').select('id,data');allEvs=(r.data||[]).map(x=>({id:x.id,...x.data}));evs=allEvs.filter(e=>e.title&&!e.hidden).sort((a,b)=>(a.day||'9').localeCompare(b.day||'9'));
  const p=await SB.from('photos').select('id,data').like('id','cover_%');(p.data||[]).forEach(x=>{covers[x.id.slice(6)]=x.data.src});allEvs.forEach(e=>{if(e.series&&!covers[e.id]&&covers[e.series])covers[e.id]=covers[e.series]})}
