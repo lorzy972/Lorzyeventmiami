@@ -595,7 +595,7 @@ const t=k=>{const v=(I18N[L][k]!==undefined?I18N[L][k]:I18N.en[k]);return v===un
 const LC=()=>LCS[L];
 function setLang(l){if(!I18N[l])return;L=l;try{localStorage.setItem('lz_lang',l)}catch(e){}document.documentElement.lang=l;render()}
 
-let evsLoaded=false,qty={F:0,G:0},wl='',stage='buy',ck=null,perr='',busyPay=false,jump=false,friOpen=false,draft={},tks=[];let tbl='',takenT=[],tpSel='',tpZ=0,tpLv='',qT={},tierCnt={},tierFor='';
+let evsLoaded=false,phLoaded=false,qty={F:0,G:0},wl='',stage='buy',ck=null,perr='',busyPay=false,jump=false,friOpen=false,draft={},tks=[];let tbl='',takenT=[],tpSel='',tpZ=0,tpLv='',qT={},tierCnt={},tierFor='';
 const p0=n=>{n=+n||0;return '$'+(Number.isInteger(n)?n:n.toFixed(2))},m2=c=>'$'+(Math.round(c)/100).toFixed(2);
 const isPast=e=>!!e.day&&e.day<today();
 const pastEvs=()=>evs.filter(e=>!e.hidden&&isPast(e)).sort((a,b)=>b.day.localeCompare(a.day));
@@ -667,7 +667,7 @@ const catOf=e=>e.cat==='club'?'club':e.cat==='event'?'event':(e.type==='house'?'
 const tplName=k=>({boat:'Boat Party',house:'House Party',club:({en:'Nightclub',fr:'Boîte de nuit',it:'Discoteca',es:'Discoteca',de:'Nachtclub'})[L]||'Nightclub',event:({en:'Event',fr:'Événement',it:'Evento',es:'Evento',de:'Event'})[L]||'Event'})[k]||'';
 const dayChip=(d,n)=>{const x=new Date(d+'T12:00');return `<button class="pb-dc${dsel===d?' on':''}" onclick="setD('${d}')"><small>${x.toLocaleDateString(LC(),{weekday:'short'}).toUpperCase().replace('.','')}</small><b>${x.toLocaleDateString(LC(),{day:'numeric',month:'short'})}</b><i>${n}</i></button>`};
 function evInner(){const ve=visEvs(),pk=packCards(ve),days=[...new Set(ve.filter(e=>e.day).map(e=>e.day))],types=[...new Set(ve.map(catOf))],base=tsel?ve.filter(e=>catOf(e)===tsel):ve,sh0=dsel?base.filter(e=>e.day===dsel):base,sh=dsel?sh0:sh0.filter((e,i,arr)=>!e.series||arr.findIndex(x=>x.series===e.series)===i);
- if(!evsLoaded)return `<div class="pb-ld">${t('loading')}</div>`;if(!ve.length&&!pk)return `<div class="pb-empty">${t('none')}${igh()?t('follow')(igh()):''}</div>`;
+ if(!evsLoaded||!phLoaded)return `<div class="pb-ld">${t('loading')}</div>`;if(!ve.length&&!pk)return `<div class="pb-empty">${t('none')}${igh()?t('follow')(igh()):''}</div>`;
  return (types.length>1?`<div class="pb-ds pb-ty"><button class="pb-dc t${tsel?'':' on'}" onclick="setT('')">${t('all')}</button>${types.map(x=>`<button class="pb-dc t${tsel===x?' on':''}" onclick="setT('${x}')">${tplName(x)}</button>`).join('')}</div>`:'')+(days.length>1?`<div class="pb-ds"><button class="pb-dc all${dsel?'':' on'}" onclick="setD('')">${t('all')}</button>${days.map(d=>dayChip(d,base.filter(e=>e.day===d).length)).filter((h,i)=>base.some(e=>e.day===days[i])).join('')}</div>`:'')+`<div class="pb-grid">${sh.map(evCard).join('')}${(dsel||tsel)?'':pk}</div>`}
 function setD(d){dsel=d;const x=$('#pb-evsec');if(x){x.innerHTML=evInner();revealScan()}}
 function setT(x2){tsel=x2;dsel='';const x=$('#pb-evsec');if(x){x.innerHTML=evInner();revealScan()}}
@@ -788,7 +788,7 @@ async function wlSend(ev){ev.preventDefault();keep();const f=(draft.f||'').trim(
  const id=uid(),{error}=await SB.from('bookings').insert({id,data:{first:f,last:l,email:em,wa:(draft.p||'').trim(),nat:'',sex:wl,friends:[],boat:null,ev:curEv,wait:true,ref:refP(),pack:false,packId:'',off:0,t:Date.now()}});
  if(error)return er(t('e_save')(error.message));last={wait:true,first:f};done=true;rb();return false}
 const doneV=()=>`<div class="pb-bx pb-ok"><h2>${t('wl_dh')}</h2><div class="big">${esc((last||{}).first||'')}</div><p class="pb-p" style="margin:12px 0 18px">${t('wl_dp')}</p><button class="pb-btn" onclick="done=false;wl='';rb()">${t('back_t')}</button></div>`;
-function clientView(){return picked?eventV():homeV()}
+function clientView(){if(picked&&(!evsLoaded||!phLoaded))return `<div class="pb-ld">${t('loading')}</div>`;return picked?eventV():homeV()}
 /* ticket page */
 function ticketBox(T){if(T.paid)return tkVisual(T);const tt=t;const ev=evs.find(x=>x.id===(T.ev||'main'))||cfg,bt=((ev.boats||[]).find(b=>b.id===T.boat)||{}).name||'';let q='';if(T.paid){const o=qrcode(0,'M');o.addData('LORZY-'+T.id);o.make();q=o.createImgTag(8,8)}
  const GW={en:['Group ticket','girl','girls','guy','guys','Entered'],fr:['Ticket groupe','fille','filles','mec','mecs','Entrés'],it:['Biglietto di gruppo','ragazza','ragazze','ragazzo','ragazzi','Entrati'],es:['Ticket de grupo','chica','chicas','chico','chicos','Entrados'],de:['Gruppenticket','Mädel','Mädels','Junge','Jungs','Eingelassen']}[L]||null,gw=T.grp?(GW||['Group ticket','girl','girls','guy','guys','Entered']):null,gp=(n,s,p)=>n+' '+(n===1?s:p),gl=T.grp?[T.grp.nF?gp(T.grp.nF,gw[1],gw[2]):'',T.grp.nG?gp(T.grp.nG,gw[3],gw[4]):''].filter(Boolean).join(' · '):'';
@@ -974,6 +974,6 @@ async function logout(){await SB.auth.signOut();authed=false;subbed=false;bookin
 window.addEventListener('hashchange',()=>{tkLoad=false;tk=null;tries=0;if(stage==='pay'){if(ck){try{ck.destroy()}catch(e){}ck=null}stage='buy'}render();if(!location.hash||location.hash==='#'){}});
 (async()=>{const{data}=await SB.auth.getSession();authed=!!data.session;
  store.sub('cfg',r=>{evsLoaded=true;const o=curEv;evs=r.map(x=>({...DEF,...x}));if(!evs.length)evs=[{...DEF,id:'main'}];if(!evs.some(e=>e.id===curEv))curEv=pickEv();cfg=evs.find(e=>e.id===curEv);reB();if(curEv!==o)refreshPub();if(!busy())render()});
- store.sub('photos',r=>{photos=r;if(!busy())render()});
+ store.sub('photos',r=>{photos=r;phLoaded=true;if(!busy())render()});setTimeout(()=>{if(!phLoaded){phLoaded=true;if(!busy())render()}},4000);
  if(authed)subB();refreshPub();setInterval(refreshPub,30000);render()})();
 </script><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()})})</script></body></html>
