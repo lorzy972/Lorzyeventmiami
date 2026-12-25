@@ -25,7 +25,7 @@ h1{font-size:26px;letter-spacing:-.02em;margin:10px 0 4px}h2{font-size:12px;lett
 .ev{background:#fff;border:1px solid var(--ln);border-radius:18px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:block;width:100%}
 .ev .im{aspect-ratio:4/5;background:#e9e9ee center/cover no-repeat;position:relative}.ev .im:not([style*=url]){background:#0d0d10 url(/logo-dim.png) center/62% no-repeat}
 .ev .tg{position:absolute;left:8px;bottom:8px;background:#111114dd;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
-.ev .bd{padding:10px 12px 12px}.ev .t{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ev .d{color:var(--mu);font-size:12px;margin-top:3px}
+.ev .dt{font-weight:800;font-size:16px;letter-spacing:-.01em;text-transform:uppercase;color:#111114;margin-bottom:3px}.ev .bd{padding:10px 12px 12px}.ev .t{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ev .d{color:var(--mu);font-size:12px;margin-top:3px}
 .sg{background:#fff;border:1px solid var(--ln);border-radius:20px;margin:12px 0;overflow:hidden}
 .sg .hh{display:flex;gap:12px;padding:14px;align-items:center}.sg .th{width:46px;height:58px;border-radius:9px;background:#e9e9ee center/cover;flex:none}
 .sg .hh b{display:block;line-height:1.25}.sg .hh small{color:var(--mu);font-size:12px}
@@ -67,6 +67,7 @@ let FNT='https://gjkpcybaezrqapjyhacs.supabase.co/functions/v1/promoter-tickets'
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const isPast=e=>!!e.day&&e.day<today();
 const $$=n=>'$'+(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const fdd=e=>e.day?new Date(e.day+'T12:00').toLocaleDateString(LOC[L]||'en-US',{weekday:'short',day:'numeric',month:'short'}):'';
 const fd=e=>e.day?new Date(e.day+'T12:00').toLocaleDateString(LOC[L]||'en-US',{weekday:'short',day:'numeric',month:'short'})+(e.time?' · '+e.time:''):'';
 const IC={ev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',sa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',mo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>',pr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
 const siteLink=()=>location.origin+'/'+encodeURIComponent((D&&D.code||'').toLowerCase());
@@ -105,7 +106,7 @@ const head=(sub2)=>`<div class="hd"><div class="in"><img src="/favicon.png" alt=
 
 const genC=id=>(D.gen||[]).filter(g=>g.ev===id).reduce((a,g)=>({F:a.F+(+g.nF||0),G:a.G+(+g.nG||0)}),{F:0,G:0});
 function salesBy(){const m={};(D.sales||[]).forEach(s=>{(m[s.ev]=m[s.ev]||[]).push(s)});return m}
-function card(e,extra){const im=covers[e.id];return `<button class="ev" onclick="openEv('${e.id}')"><div class="im" style="${im?`background-image:url(${im})`:''}">${extra?`<span class="tg">${extra}</span>`:''}</div><div class="bd"><div class="t">${esc(e.title)}</div><div class="d">${esc(fd(e))}${e.city?' · '+esc(e.city):''}</div></div></button>`}
+function card(e,extra){const im=covers[e.id];return `<button class="ev" onclick="openEv('${e.id}')"><div class="im" style="${im?`background-image:url(${im})`:''}">${extra?`<span class="tg">${extra}</span>`:''}</div><div class="bd"><div class="dt">${esc(fdd(e))}</div><div class="t">${esc(e.title)}</div>${e.city?`<div class="d">${esc(e.city)}</div>`:''}</div></button>`}
 function vEv(){const by=salesBy(),L2=evs.filter(e=>(sub==='up')!==isPast(e)).filter(e=>!qs||(e.title+' '+(e.city||'')+' '+(e.place||'')).toLowerCase().includes(qs.toLowerCase()));
  const list=sub==='up'?L2:[...L2].reverse();
  return `<h1>${t('ev')}</h1><div class="seg"><button class="${sub==='up'?'on':''}" onclick="sub='up';render()">${t('up')}</button><button class="${sub==='pa'?'on':''}" onclick="sub='pa';render()">${t('pa')}</button></div><input class="search" id="qs" placeholder="${t('srch')}" value="${esc(qs)}" oninput="qs=this.value;renderGrid()"><div id="gr">${gridH(list,by)}</div>`}
