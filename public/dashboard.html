@@ -521,7 +521,7 @@ async function tkSave(){const w=st.tk,e=evs.find(x=>x.id===w.id);if(!e)return;
   const gone=live().filter(b=>b.tier&&(b.ev||'main')===w.id&&b.paid&&!tiers.some(t=>t.id===b.tier));if(gone.length)return toast('Un billet déjà vendu ne peut pas être supprimé.',1);
   if(!tiers.some(t=>!t.off))return toast('Garde au moins un billet visible.',1)}
  const b=$('#tksave');if(b)b.disabled=true;
- const o={...raw2(e),ga:!!w.ga};if(w.ga){o.tiers=tiers;const mn=Math.min(...tiers.filter(t=>!t.off).map(t=>t.price));o.priceF=mn;o.priceG=mn;o.soldF=false;o.soldG=false}else delete o.tiers;
+ const o={...raw2(e),ga:!!w.ga};if(w.ga){o.tiers=tiers;const mn=Math.min(...(tiers.filter(t=>!t.off&&!t.sold).length?tiers.filter(t=>!t.off&&!t.sold):tiers.filter(t=>!t.off)).map(t=>t.price));o.priceF=mn;o.priceG=mn;o.soldF=false;o.soldG=false}else delete o.tiers;
  if(!await dbSet('cfg',w.id,o)){if(b)b.disabled=false;return}
  await loadAll(['cfg']);closeDr();toast('Billets enregistrés')}
 
