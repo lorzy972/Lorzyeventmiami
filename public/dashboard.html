@@ -399,7 +399,11 @@ async function wzSave(pub,stay){const w=st.wz,d=w.d;
  if(d.start)o.time=fmtT(d.start)+(d.end?' – '+fmtT(d.end):'');
  if(w.isNew){o.soldF=false;o.soldG=false}
  if(!await dbSet('cfg',w.id,o))return false;
- w.orig=o;w.isNew=false;d.hidden=o.hidden;await loadAll(['cfg']);if(!stay)toast('Enregistré');return true}
+ w.orig=o;w.isNew=false;d.hidden=o.hidden;await loadAll(['cfg']);
+ let sn=0;if(o.series){const AK=['title','type','place','city','addr','desc','details','time','start','end','priceF','priceG','terms','payNote','contact','insta','faq','linkF','linkG','linkPackF','linkPackG'];
+  for(const x of evs.filter(x=>x.series===o.series&&x.id!==w.id)){const y={...raw2(x)};AK.forEach(k=>{if(o[k]!==undefined)y[k]=o[k]});y.styles=[...(o.styles||[])];y.lineup=[...(o.lineup||[])];if(await dbSet('cfg',x.id,y))sn++}
+  if(sn)await loadAll(['cfg'])}
+ if(!stay)toast('Enregistré'+(sn?' · '+sn+' autre'+(sn>1?'s':'')+' date'+(sn>1?'s':'')+' de la série mise'+(sn>1?'s':'')+' à jour':''));return true}
 async function wzPub(p){const w=st.wz;if(p&&!wzCanPub(w.d))return toast('Il manque des infos pour publier.',1);if(await wzSave(p,true)){toast(p?'Offre publiée':'Offre dépubliée');draw()}}
 async function wzCover(f){if(!f)return;if(!await wzSave(undefined,true))return;const src=await shrink(f,1000,0.8);if(await dbSet('photos','cover_'+st.wz.id,{src,o:0})){st.wz.cover=src;await loadAll(['photos']);draw()}}
 async function wzGal(files){if(!files||!files.length)return;if(!await wzSave(undefined,true))return;for(const f of files){const src=await shrink(f,1500,0.8);await dbSet('photos',rid(),{src,o:Date.now(),ev:st.wz.id})}await loadAll(['photos']);draw()}
